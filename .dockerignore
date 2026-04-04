@@ -1,0 +1,10 @@
+node_modules
+dist
+.git
+.gitignore
+.DS_Store
+src/.DS_Store
+npm-debug.log
+docker-compose.yml
+docker-compose.dev.yml
+.env

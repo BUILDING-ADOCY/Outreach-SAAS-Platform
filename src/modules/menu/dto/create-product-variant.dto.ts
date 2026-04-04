@@ -1,0 +1,39 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsBoolean,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Length,
+  Min,
+} from 'class-validator';
+
+export class CreateProductVariantDto {
+  @ApiProperty({ example: 'Half Dozen' })
+  @IsString()
+  @Length(1, 120)
+  name: string;
+
+  @ApiProperty({ example: 14.99, minimum: 0 })
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  price: number;
+
+  @ApiPropertyOptional({ example: 'COOKIE-6PK' })
+  @IsOptional()
+  @IsString()
+  @Length(1, 100)
+  sku?: string;
+
+  @ApiPropertyOptional({ example: false })
+  @IsOptional()
+  @IsBoolean()
+  isDefault?: boolean;
+
+  @ApiPropertyOptional({ example: 40, minimum: 0 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  stockQuantity?: number;
+}
