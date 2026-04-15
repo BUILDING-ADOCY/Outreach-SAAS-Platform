@@ -8,16 +8,20 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.NotificationModule = void 0;
 const common_1 = require("@nestjs/common");
+const queue_module_1 = require("../../infrastructure/queue/queue.module");
 const console_notification_provider_1 = require("./providers/console-notification.provider");
 const notification_provider_interface_1 = require("./providers/notification-provider.interface");
 const notification_service_1 = require("./notification.service");
+const notification_worker_service_1 = require("./notification.worker.service");
 let NotificationModule = class NotificationModule {
 };
 exports.NotificationModule = NotificationModule;
 exports.NotificationModule = NotificationModule = __decorate([
     (0, common_1.Module)({
+        imports: [queue_module_1.QueueModule],
         providers: [
             notification_service_1.NotificationService,
+            notification_worker_service_1.NotificationWorkerService,
             console_notification_provider_1.ConsoleNotificationProvider,
             {
                 provide: notification_provider_interface_1.NOTIFICATION_PROVIDER,

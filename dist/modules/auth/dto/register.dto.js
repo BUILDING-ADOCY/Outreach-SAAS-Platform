@@ -10,9 +10,13 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.RegisterDto = void 0;
+const openapi = require("@nestjs/swagger");
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class RegisterDto {
+    static _OPENAPI_METADATA_FACTORY() {
+        return { bakeryName: { required: true, type: () => String, minLength: 2, maxLength: 150 }, ownerName: { required: true, type: () => String, minLength: 2, maxLength: 120 }, email: { required: true, type: () => String, format: "email" }, password: { required: true, type: () => String, pattern: "/^(?=.*[A-Za-z])(?=.*\\d).{12,}$/" }, phone: { required: true, type: () => String, minLength: 7, maxLength: 20 } };
+    }
 }
 exports.RegisterDto = RegisterDto;
 __decorate([
@@ -40,13 +44,13 @@ __decorate([
 ], RegisterDto.prototype, "email", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
-        example: 'Bakery123',
-        minLength: 8,
+        example: 'StrongPassword123!',
+        minLength: 12,
     }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
-    (0, class_validator_1.Matches)(/^(?=.*[A-Za-z])(?=.*\d).{8,}$/, {
-        message: 'password must be at least 8 characters long and include letters and numbers',
+    (0, class_validator_1.Matches)(/^(?=.*[A-Za-z])(?=.*\d).{12,}$/, {
+        message: 'password must be at least 12 characters long and include letters and numbers',
     }),
     __metadata("design:type", String)
 ], RegisterDto.prototype, "password", void 0);

@@ -1,0 +1,9 @@
+export enum LeadSource {
+  MANUAL = 'MANUAL',
+  GOOGLE_MAPS = 'GOOGLE_MAPS',
+  INSTAGRAM = 'INSTAGRAM',
+  DIRECTORY = 'DIRECTORY',
+  REFERRAL = 'REFERRAL',
+  WALK_IN = 'WALK_IN',
+  OTHER = 'OTHER',
+}

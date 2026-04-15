@@ -10,11 +10,15 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CreateOrderDto = exports.CreateOrderItemDto = void 0;
+const openapi = require("@nestjs/swagger");
 const class_transformer_1 = require("class-transformer");
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 const delivery_type_enum_1 = require("../../../common/enums/delivery-type.enum");
 class CreateOrderItemDto {
+    static _OPENAPI_METADATA_FACTORY() {
+        return { productId: { required: true, type: () => String, format: "uuid" }, productVariantId: { required: false, type: () => String, format: "uuid" }, quantity: { required: true, type: () => Number, minimum: 1 } };
+    }
 }
 exports.CreateOrderItemDto = CreateOrderItemDto;
 __decorate([
@@ -39,6 +43,9 @@ __decorate([
     __metadata("design:type", Number)
 ], CreateOrderItemDto.prototype, "quantity", void 0);
 class CreateOrderDto {
+    static _OPENAPI_METADATA_FACTORY() {
+        return { customerId: { required: false, type: () => String, format: "uuid" }, locationId: { required: false, type: () => String, format: "uuid" }, items: { required: true, type: () => [require("./create-order.dto").CreateOrderItemDto], minItems: 1 }, notes: { required: false, type: () => String, minLength: 2, maxLength: 2000 }, deliveryType: { required: true, enum: require("../../../common/enums/delivery-type.enum").DeliveryType }, deliveryFee: { required: false, type: () => Number, minimum: 0 }, discountAmount: { required: false, type: () => Number, minimum: 0 } };
+    }
 }
 exports.CreateOrderDto = CreateOrderDto;
 __decorate([
@@ -49,6 +56,14 @@ __decorate([
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
 ], CreateOrderDto.prototype, "customerId", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        example: 'e0f33721-9f65-4cfe-b0d6-568adce1f33d',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], CreateOrderDto.prototype, "locationId", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
         type: () => CreateOrderItemDto,

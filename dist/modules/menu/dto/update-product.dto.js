@@ -10,9 +10,13 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateProductDto = void 0;
+const openapi = require("@nestjs/swagger");
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class UpdateProductDto {
+    static _OPENAPI_METADATA_FACTORY() {
+        return { categoryId: { required: false, type: () => String, format: "uuid" }, name: { required: false, type: () => String, minLength: 2, maxLength: 150 }, slug: { required: false, type: () => String, minLength: 2, maxLength: 180 }, description: { required: false, type: () => String, minLength: 2, maxLength: 5000 }, price: { required: false, type: () => Number, minimum: 0 }, compareAtPrice: { required: false, type: () => Number, minimum: 0 }, costPrice: { required: false, type: () => Number, minimum: 0 }, sku: { required: false, type: () => String, minLength: 1, maxLength: 100 }, isAvailable: { required: false, type: () => Boolean }, isPublished: { required: false, type: () => Boolean }, isFeatured: { required: false, type: () => Boolean }, imageUrl: { required: false, type: () => String, format: "uri" }, preparationTimeMinutes: { required: false, type: () => Number, minimum: 0 }, trackInventory: { required: false, type: () => Boolean }, stockQuantity: { required: false, type: () => Number, minimum: 0 }, lowStockThreshold: { required: false, type: () => Number, minimum: 0 } };
+    }
 }
 exports.UpdateProductDto = UpdateProductDto;
 __decorate([
@@ -61,6 +65,13 @@ __decorate([
     __metadata("design:type", Number)
 ], UpdateProductDto.prototype, "compareAtPrice", void 0);
 __decorate([
+    (0, swagger_1.ApiPropertyOptional)({ example: 3.2, minimum: 0 }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)({ maxDecimalPlaces: 2 }),
+    (0, class_validator_1.Min)(0),
+    __metadata("design:type", Number)
+], UpdateProductDto.prototype, "costPrice", void 0);
+__decorate([
     (0, swagger_1.ApiPropertyOptional)({ example: 'CROISSANT-CHOC' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
@@ -73,6 +84,12 @@ __decorate([
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], UpdateProductDto.prototype, "isAvailable", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ example: true }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], UpdateProductDto.prototype, "isPublished", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({ example: true }),
     (0, class_validator_1.IsOptional)(),
@@ -94,3 +111,23 @@ __decorate([
     (0, class_validator_1.Min)(0),
     __metadata("design:type", Number)
 ], UpdateProductDto.prototype, "preparationTimeMinutes", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ example: true }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], UpdateProductDto.prototype, "trackInventory", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ example: 24, minimum: 0 }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsInt)(),
+    (0, class_validator_1.Min)(0),
+    __metadata("design:type", Number)
+], UpdateProductDto.prototype, "stockQuantity", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ example: 5, minimum: 0 }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsInt)(),
+    (0, class_validator_1.Min)(0),
+    __metadata("design:type", Number)
+], UpdateProductDto.prototype, "lowStockThreshold", void 0);

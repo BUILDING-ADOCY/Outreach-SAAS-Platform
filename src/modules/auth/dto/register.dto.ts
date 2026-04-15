@@ -29,14 +29,14 @@ export class RegisterDto {
   email: string;
 
   @ApiProperty({
-    example: 'Bakery123',
-    minLength: 8,
+    example: 'StrongPassword123!',
+    minLength: 12,
   })
   @IsString()
   @IsNotEmpty()
-  @Matches(/^(?=.*[A-Za-z])(?=.*\d).{8,}$/, {
+  @Matches(/^(?=.*[A-Za-z])(?=.*\d).{12,}$/, {
     message:
-      'password must be at least 8 characters long and include letters and numbers',
+      'password must be at least 12 characters long and include letters and numbers',
   })
   password: string;
 

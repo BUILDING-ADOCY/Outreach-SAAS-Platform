@@ -49,8 +49,17 @@ export class Bakery {
   @Column({ type: 'varchar', length: 500, nullable: true })
   bannerUrl: string | null;
 
+  @Column({ type: 'varchar', length: 64, nullable: true, unique: true })
+  identityOrganizationId: string | null;
+
   @Column({ default: true })
   isActive: boolean;
+
+  @Column({ default: false })
+  isPublished: boolean;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  acceptedTermsAt: Date | null;
 
   @OneToOne(() => BakerySettings, (settings) => settings.bakery)
   settings: BakerySettings;

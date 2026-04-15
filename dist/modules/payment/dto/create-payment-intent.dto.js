@@ -10,10 +10,14 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CreatePaymentIntentDto = void 0;
+const openapi = require("@nestjs/swagger");
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 const payment_provider_enum_1 = require("../../../common/enums/payment-provider.enum");
 class CreatePaymentIntentDto {
+    static _OPENAPI_METADATA_FACTORY() {
+        return { orderId: { required: true, type: () => String, format: "uuid" }, provider: { required: true, enum: require("../../../common/enums/payment-provider.enum").PaymentProvider }, metadata: { required: false, type: () => Object } };
+    }
 }
 exports.CreatePaymentIntentDto = CreatePaymentIntentDto;
 __decorate([

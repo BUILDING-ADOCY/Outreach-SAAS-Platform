@@ -10,9 +10,13 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateCustomerDto = void 0;
+const openapi = require("@nestjs/swagger");
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class UpdateCustomerDto {
+    static _OPENAPI_METADATA_FACTORY() {
+        return { name: { required: false, type: () => String, minLength: 2, maxLength: 150 }, email: { required: false, type: () => String, format: "email" }, phone: { required: false, type: () => String, minLength: 7, maxLength: 32 }, addressLine1: { required: false, type: () => String, minLength: 2, maxLength: 255 }, addressLine2: { required: false, type: () => String, minLength: 2, maxLength: 255 }, city: { required: false, type: () => String, minLength: 2, maxLength: 100 }, state: { required: false, type: () => String, minLength: 2, maxLength: 100 }, country: { required: false, type: () => String, minLength: 2, maxLength: 100 }, postalCode: { required: false, type: () => String, minLength: 2, maxLength: 20 }, notes: { required: false, type: () => String, minLength: 2, maxLength: 2000 } };
+    }
 }
 exports.UpdateCustomerDto = UpdateCustomerDto;
 __decorate([

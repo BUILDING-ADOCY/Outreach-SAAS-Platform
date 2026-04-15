@@ -90,7 +90,7 @@ export class CustomerService {
     }
 
     if (dto.email !== undefined) {
-      customer.email = dto.email.trim().toLowerCase();
+      customer.email = dto.email?.trim().toLowerCase() || null;
     }
 
     if (dto.phone !== undefined) {

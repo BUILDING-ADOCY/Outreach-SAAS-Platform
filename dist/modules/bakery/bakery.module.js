@@ -9,6 +9,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.BakeryModule = void 0;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
+const identity_client_module_1 = require("../identity-client/identity-client.module");
 const bakery_controller_1 = require("./bakery.controller");
 const bakery_service_1 = require("./bakery.service");
 const bakery_settings_entity_1 = require("./entities/bakery-settings.entity");
@@ -18,7 +19,10 @@ let BakeryModule = class BakeryModule {
 exports.BakeryModule = BakeryModule;
 exports.BakeryModule = BakeryModule = __decorate([
     (0, common_1.Module)({
-        imports: [typeorm_1.TypeOrmModule.forFeature([bakery_entity_1.Bakery, bakery_settings_entity_1.BakerySettings])],
+        imports: [
+            identity_client_module_1.IdentityClientModule,
+            typeorm_1.TypeOrmModule.forFeature([bakery_entity_1.Bakery, bakery_settings_entity_1.BakerySettings]),
+        ],
         controllers: [bakery_controller_1.BakeryController],
         providers: [bakery_service_1.BakeryService],
         exports: [bakery_service_1.BakeryService, typeorm_1.TypeOrmModule],

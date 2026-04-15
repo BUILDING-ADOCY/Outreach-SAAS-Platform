@@ -10,9 +10,13 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.RefundPaymentDto = void 0;
+const openapi = require("@nestjs/swagger");
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class RefundPaymentDto {
+    static _OPENAPI_METADATA_FACTORY() {
+        return { paymentId: { required: true, type: () => String, format: "uuid" }, amount: { required: false, type: () => Number, minimum: 0.01 }, reason: { required: false, type: () => String, minLength: 2, maxLength: 200 } };
+    }
 }
 exports.RefundPaymentDto = RefundPaymentDto;
 __decorate([

@@ -20,6 +20,18 @@ export class CreateProductVariantDto {
   @Min(0)
   price: number;
 
+  @ApiPropertyOptional({ example: 18.99, minimum: 0 })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  compareAtPrice?: number;
+
+  @ApiPropertyOptional({ example: 9.5, minimum: 0 })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  costPrice?: number;
+
   @ApiPropertyOptional({ example: 'COOKIE-6PK' })
   @IsOptional()
   @IsString()
@@ -31,9 +43,25 @@ export class CreateProductVariantDto {
   @IsBoolean()
   isDefault?: boolean;
 
+  @ApiPropertyOptional({ example: true })
+  @IsOptional()
+  @IsBoolean()
+  isAvailable?: boolean;
+
+  @ApiPropertyOptional({ example: true })
+  @IsOptional()
+  @IsBoolean()
+  trackInventory?: boolean;
+
   @ApiPropertyOptional({ example: 40, minimum: 0 })
   @IsOptional()
   @IsInt()
   @Min(0)
   stockQuantity?: number;
+
+  @ApiPropertyOptional({ example: 6, minimum: 0 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  lowStockThreshold?: number;
 }

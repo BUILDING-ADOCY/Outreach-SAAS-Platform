@@ -10,9 +10,13 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.QueryProductsDto = void 0;
+const openapi = require("@nestjs/swagger");
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class QueryProductsDto {
+    static _OPENAPI_METADATA_FACTORY() {
+        return { categoryId: { required: false, type: () => String, format: "uuid" }, locationId: { required: false, type: () => String, format: "uuid" }, featured: { required: false, type: () => Boolean }, available: { required: false, type: () => Boolean }, published: { required: false, type: () => Boolean }, search: { required: false, type: () => String, minLength: 1, maxLength: 100 } };
+    }
 }
 exports.QueryProductsDto = QueryProductsDto;
 __decorate([
@@ -23,6 +27,14 @@ __decorate([
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
 ], QueryProductsDto.prototype, "categoryId", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        example: '4d7dd0ef-0d6b-4a36-98b6-1177a7d1db96',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], QueryProductsDto.prototype, "locationId", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({ example: true }),
     (0, class_validator_1.IsOptional)(),
@@ -35,6 +47,12 @@ __decorate([
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], QueryProductsDto.prototype, "available", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ example: true }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], QueryProductsDto.prototype, "published", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({ example: 'croissant' }),
     (0, class_validator_1.IsOptional)(),

@@ -53,11 +53,17 @@ export class Product {
   @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
   compareAtPrice: number | null;
 
+  @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
+  costPrice: number | null;
+
   @Column({ type: 'varchar', length: 100, nullable: true })
   sku: string | null;
 
   @Column({ default: true })
   isAvailable: boolean;
+
+  @Column({ default: true })
+  isPublished: boolean;
 
   @Column({ default: false })
   isFeatured: boolean;
@@ -67,6 +73,15 @@ export class Product {
 
   @Column({ type: 'int', default: 0 })
   preparationTimeMinutes: number;
+
+  @Column({ default: true })
+  trackInventory: boolean;
+
+  @Column({ type: 'int', default: 0 })
+  stockQuantity: number;
+
+  @Column({ type: 'int', default: 0 })
+  lowStockThreshold: number;
 
   @OneToMany(() => ProductVariant, (variant) => variant.product)
   variants: ProductVariant[];

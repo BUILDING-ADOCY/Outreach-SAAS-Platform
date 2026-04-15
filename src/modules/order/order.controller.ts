@@ -6,6 +6,7 @@ import {
   Patch,
   Post,
   Query,
+  Req,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -19,6 +20,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { CurrentBakery } from '../../common/decorators/current-bakery.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { Idempotent } from '../../common/decorators/idempotent.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { OrderStatus } from '../../common/enums/order-status.enum';
 import { PaymentStatus } from '../../common/enums/payment-status.enum';
@@ -48,13 +51,19 @@ export class OrderController {
   @ApiBody({ type: CreateOrderDto })
   @ApiCreatedResponse({ description: 'Order created successfully.' })
   @Post()
+  @Idempotent({ scope: 'orders:create' })
   async createOrder(
     @CurrentBakery() bakeryId: string,
+    @CurrentUser('identityUserId') actorIdentityUserId: string,
     @Body() dto: CreateOrderDto,
+    @Req() request: { correlationId?: string },
   ) {
     return {
       message: 'Order created successfully',
-      data: await this.orderService.createOrder(bakeryId, dto),
+      data: await this.orderService.createOrder(bakeryId, dto, {
+        actorIdentityUserId,
+        correlationId: request.correlationId,
+      }),
     };
   }
 
@@ -142,12 +151,20 @@ export class OrderController {
   @ApiOkResponse({ description: 'Order status updated successfully.' })
   async updateOrderStatus(
     @CurrentBakery() bakeryId: string,
+    @CurrentUser('identityUserId') actorIdentityUserId: string,
     @Param('id') orderId: string,
     @Body() dto: UpdateOrderStatusDto,
+    @Req() request: { correlationId?: string },
   ) {
     return {
       message: 'Order status updated successfully',
-      data: await this.orderService.updateOrderStatus(bakeryId, orderId, dto),
+      data: await this.orderService.updateOrderStatus(
+        bakeryId,
+        orderId,
+        dto,
+        actorIdentityUserId,
+        request.correlationId,
+      ),
     };
   }
 
@@ -164,12 +181,20 @@ export class OrderController {
   @ApiOkResponse({ description: 'Order cancelled successfully.' })
   async cancelOrder(
     @CurrentBakery() bakeryId: string,
+    @CurrentUser('identityUserId') actorIdentityUserId: string,
     @Param('id') orderId: string,
     @Body() dto: CancelOrderDto,
+    @Req() request: { correlationId?: string },
   ) {
     return {
       message: 'Order cancelled successfully',
-      data: await this.orderService.cancelOrder(bakeryId, orderId, dto),
+      data: await this.orderService.cancelOrder(
+        bakeryId,
+        orderId,
+        dto,
+        actorIdentityUserId,
+        request.correlationId,
+      ),
     };
   }
 }

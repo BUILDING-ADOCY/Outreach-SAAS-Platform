@@ -10,10 +10,14 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateOrderStatusDto = void 0;
+const openapi = require("@nestjs/swagger");
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 const order_status_enum_1 = require("../../../common/enums/order-status.enum");
 class UpdateOrderStatusDto {
+    static _OPENAPI_METADATA_FACTORY() {
+        return { status: { required: true, enum: require("../../../common/enums/order-status.enum").OrderStatus } };
+    }
 }
 exports.UpdateOrderStatusDto = UpdateOrderStatusDto;
 __decorate([

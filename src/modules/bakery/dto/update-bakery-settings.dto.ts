@@ -51,4 +51,13 @@ export class UpdateBakerySettingsDto {
   @Min(0)
   @Max(100)
   taxRate?: number;
+
+  @ApiPropertyOptional({
+    example: '2025-04-07T12:00:00.000Z',
+    description:
+      'Timestamp recorded when the bakery connected its payment account.',
+  })
+  @IsOptional()
+  @IsString()
+  paymentAccountConfiguredAt?: string;
 }

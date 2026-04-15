@@ -69,7 +69,7 @@ let CustomerService = class CustomerService {
             customer.name = dto.name.trim();
         }
         if (dto.email !== undefined) {
-            customer.email = dto.email.trim().toLowerCase();
+            customer.email = dto.email?.trim().toLowerCase() || null;
         }
         if (dto.phone !== undefined) {
             customer.phone = dto.phone.trim();

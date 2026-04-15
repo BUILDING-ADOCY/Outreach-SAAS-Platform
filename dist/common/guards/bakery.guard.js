@@ -8,6 +8,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BakeryGuard = void 0;
 const common_1 = require("@nestjs/common");
+const user_role_enum_1 = require("../enums/user-role.enum");
 let BakeryGuard = class BakeryGuard {
     canActivate(context) {
         const request = context.switchToHttp().getRequest();
@@ -17,6 +18,9 @@ let BakeryGuard = class BakeryGuard {
         }
         if (!user.bakeryId) {
             throw new common_1.ForbiddenException('Bakery context is missing for this user');
+        }
+        if (user.role === user_role_enum_1.UserRole.PLATFORM_ADMIN) {
+            return true;
         }
         const body = request.body;
         const bakeryIdInBody = body?.['bakeryId'];

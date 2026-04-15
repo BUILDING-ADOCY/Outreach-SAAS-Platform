@@ -15,8 +15,10 @@ import { OrderStatus } from '../../../common/enums/order-status.enum';
 import { PaymentStatus } from '../../../common/enums/payment-status.enum';
 import { Bakery } from '../../bakery/entities/bakery.entity';
 import { Customer } from '../../customer/entities/customer.entity';
+import { Location } from '../../location/entities/location.entity';
 import { Payment } from '../../payment/entities/payment.entity';
 import { OrderItem } from './order-item.entity';
+import { OrderEvent } from './order-event.entity';
 
 @Entity('orders')
 @Index(['bakeryId', 'orderNumber'], { unique: true })
@@ -42,6 +44,15 @@ export class Order {
   })
   @JoinColumn({ name: 'customerId' })
   customer: Customer | null;
+
+  @Column('uuid')
+  locationId: string;
+
+  @ManyToOne(() => Location, {
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({ name: 'locationId' })
+  location: Location;
 
   @Column({ length: 40 })
   orderNumber: string;
@@ -92,6 +103,9 @@ export class Order {
 
   @OneToMany(() => Payment, (payment) => payment.order)
   payments: Payment[];
+
+  @OneToMany(() => OrderEvent, (event) => event.order)
+  events: OrderEvent[];
 
   @CreateDateColumn()
   createdAt: Date;

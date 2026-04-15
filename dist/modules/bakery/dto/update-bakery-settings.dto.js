@@ -10,10 +10,14 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateBakerySettingsDto = void 0;
+const openapi = require("@nestjs/swagger");
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 const payment_provider_enum_1 = require("../../../common/enums/payment-provider.enum");
 class UpdateBakerySettingsDto {
+    static _OPENAPI_METADATA_FACTORY() {
+        return { currency: { required: false, type: () => String, minLength: 3, maxLength: 3 }, timezone: { required: false, type: () => String, minLength: 2, maxLength: 64 }, orderPrefix: { required: false, type: () => String, minLength: 2, maxLength: 10 }, allowOnlineOrders: { required: false, type: () => Boolean }, allowCashOnDelivery: { required: false, type: () => Boolean }, defaultPaymentProvider: { required: false, enum: require("../../../common/enums/payment-provider.enum").PaymentProvider }, taxRate: { required: false, type: () => Number, minimum: 0, maximum: 100 }, paymentAccountConfiguredAt: { required: false, type: () => String } };
+    }
 }
 exports.UpdateBakerySettingsDto = UpdateBakerySettingsDto;
 __decorate([
@@ -63,3 +67,12 @@ __decorate([
     (0, class_validator_1.Max)(100),
     __metadata("design:type", Number)
 ], UpdateBakerySettingsDto.prototype, "taxRate", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        example: '2025-04-07T12:00:00.000Z',
+        description: 'Timestamp recorded when the bakery connected its payment account.',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], UpdateBakerySettingsDto.prototype, "paymentAccountConfiguredAt", void 0);

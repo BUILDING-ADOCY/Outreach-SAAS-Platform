@@ -1,22 +1,21 @@
 import { randomUUID } from 'node:crypto';
 
-const rawBaseUrl = (process.env.SMOKE_BASE_URL ?? 'http://localhost').replace(
-  /\/$/,
-  '',
-);
+const rawBaseUrl = (
+  process.env.SMOKE_BASE_URL ?? 'http://localhost:3002'
+).replace(/\/$/, '');
 const apiBaseUrl = rawBaseUrl.endsWith('/api')
   ? rawBaseUrl
   : `${rawBaseUrl}/api`;
 const credentials = {
-  email: process.env.SMOKE_EMAIL ?? 'owner@sweetcrumbs.test',
-  password: process.env.SMOKE_PASSWORD ?? 'Bakery123',
+  email: process.env.SMOKE_EMAIL ?? 'owner@oakstreetbakery.test',
+  password: process.env.SMOKE_PASSWORD ?? 'ChangeMe123!',
 };
 const skipCheckout = process.env.SMOKE_SKIP_CHECKOUT === '1';
 const keepTemp = process.env.SMOKE_KEEP_TEMP === '1';
 const runId = `${Date.now()}-${randomUUID().slice(0, 8)}`;
 
 const state = {
-  token: null,
+  cookies: new Map(),
   tempCategoryId: null,
   tempProductId: null,
   tempCustomerId: null,
@@ -26,7 +25,38 @@ function log(step, message) {
   console.log(`[${step}] ${message}`);
 }
 
-function buildHeaders(token, hasBody) {
+function updateCookies(response) {
+  const setCookies =
+    typeof response.headers.getSetCookie === 'function'
+      ? response.headers.getSetCookie()
+      : [];
+
+  for (const cookie of setCookies) {
+    const [pair] = cookie.split(';');
+    const [name, ...rest] = pair.split('=');
+
+    if (!name) {
+      continue;
+    }
+
+    const value = rest.join('=');
+
+    if (!value) {
+      state.cookies.delete(name);
+      continue;
+    }
+
+    state.cookies.set(name, value);
+  }
+}
+
+function buildCookieHeader() {
+  return Array.from(state.cookies.entries())
+    .map(([name, value]) => `${name}=${value}`)
+    .join('; ');
+}
+
+function buildHeaders(hasBody) {
   const headers = {
     Accept: 'application/json',
   };
@@ -35,25 +65,27 @@ function buildHeaders(token, hasBody) {
     headers['Content-Type'] = 'application/json';
   }
 
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
+  const cookieHeader = buildCookieHeader();
+
+  if (cookieHeader) {
+    headers.Cookie = cookieHeader;
+  }
+
+  if (hasBody && state.cookies.has('bk_csrf')) {
+    headers['x-csrf-token'] = state.cookies.get('bk_csrf');
   }
 
   return headers;
 }
 
 async function apiRequest(path, options = {}) {
-  const {
-    method = 'GET',
-    token = state.token,
-    body,
-    expectedStatus = [200, 201],
-  } = options;
+  const { method = 'GET', body, expectedStatus = [200, 201] } = options;
   const response = await fetch(`${apiBaseUrl}${path}`, {
     method,
-    headers: buildHeaders(token, body !== undefined),
+    headers: buildHeaders(body !== undefined || method !== 'GET'),
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  updateCookies(response);
   const contentType = response.headers.get('content-type') ?? '';
   const payload = contentType.includes('application/json')
     ? await response.json()
@@ -78,7 +110,12 @@ async function apiRequest(path, options = {}) {
 }
 
 function requireId(entity, label) {
-  if (!entity || typeof entity !== 'object' || !('id' in entity) || !entity.id) {
+  if (
+    !entity ||
+    typeof entity !== 'object' ||
+    !('id' in entity) ||
+    !entity.id
+  ) {
     throw new Error(`${label} id was missing from the response`);
   }
 
@@ -94,7 +131,7 @@ function requireArray(value, label) {
 }
 
 async function cleanup() {
-  if (keepTemp || !state.token) {
+  if (keepTemp || state.cookies.size === 0) {
     return;
   }
 
@@ -138,36 +175,36 @@ async function main() {
 
   const login = await apiRequest('/auth/login', {
     method: 'POST',
-    token: null,
     body: credentials,
   });
-  const authData = login.data;
-  state.token = authData.accessToken;
+  const authData = login.data ?? {};
 
-  if (!state.token) {
-    throw new Error('Access token missing from login response');
+  if (!state.cookies.has('bk_session')) {
+    throw new Error('Session cookie missing from login response');
   }
 
-  const bakery = authData.bakery;
+  log('1', `Logged in as ${authData.user.email}`);
+
+  const profile = await apiRequest('/bakery/profile');
+  const bakery = profile.data;
   const bakerySlug = bakery?.slug;
 
   if (!bakerySlug) {
-    throw new Error('Bakery slug missing from login response');
+    throw new Error('Bakery slug missing from bakery profile response');
   }
 
-  log('1', `Logged in as ${authData.user.email} for bakery ${bakerySlug}`);
-
-  const profile = await apiRequest('/bakery/profile');
   log('2', `Bakery profile fetched: ${profile.data.name}`);
 
   const publicMenu = await apiRequest(
     `/menu/products/public/${encodeURIComponent(bakerySlug)}?available=true`,
     {
-      token: null,
       expectedStatus: [200],
     },
   );
-  const publicProducts = requireArray(publicMenu.data?.products, 'Public products');
+  const publicProducts = requireArray(
+    publicMenu.data?.products,
+    'Public products',
+  );
   log('3', `Public menu returned ${publicProducts.length} products`);
 
   const categories = await apiRequest('/menu/categories');
@@ -231,14 +268,52 @@ async function main() {
     throw new Error('Default product variant missing from product response');
   }
 
-  const updatedProduct = await apiRequest(`/menu/products/${state.tempProductId}`, {
-    method: 'PATCH',
-    body: {
-      price: 9.25,
-      isFeatured: true,
+  const updatedProduct = await apiRequest(
+    `/menu/products/${state.tempProductId}`,
+    {
+      method: 'PATCH',
+      body: {
+        price: 9.25,
+        isFeatured: true,
+        isPublished: true,
+      },
     },
-  });
+  );
   log('8', `Updated temp product price to ${updatedProduct.data.price}`);
+
+  const inventorySummary = await apiRequest(
+    `/menu/inventory/summary?search=${encodeURIComponent(`Smoke Product ${runId}`)}`,
+  );
+  const inventoryItem = inventorySummary.data.items.find(
+    (product) => product.id === state.tempProductId,
+  );
+
+  if (!inventoryItem) {
+    throw new Error('Created product was not returned by inventory summary');
+  }
+
+  log(
+    '9',
+    `Inventory summary returned ${inventorySummary.data.items.length} matching product(s)`,
+  );
+
+  const adjustedVariant = await apiRequest(
+    `/menu/inventory/products/${state.tempProductId}/variants/${defaultVariant.id}/adjust`,
+    {
+      method: 'POST',
+      body: {
+        type: 'RESTOCK',
+        quantityChange: 3,
+        unitCost: 4.1,
+        reason: 'Smoke test restock',
+        reference: `SMOKE-${runId}`,
+      },
+    },
+  );
+  log(
+    '10',
+    `Adjusted default variant stock via inventory endpoint to ${adjustedVariant.data.stockQuantity}`,
+  );
 
   const createdVariant = await apiRequest(
     `/menu/products/${state.tempProductId}/variants`,
@@ -253,7 +328,7 @@ async function main() {
     },
   );
   const createdVariantId = requireId(createdVariant.data, 'Variant');
-  log('9', `Created extra variant ${createdVariantId}`);
+  log('11', `Created extra variant ${createdVariantId}`);
 
   const updatedVariant = await apiRequest(
     `/menu/products/${state.tempProductId}/variants/${createdVariantId}`,
@@ -265,7 +340,7 @@ async function main() {
       },
     },
   );
-  log('10', `Updated extra variant price to ${updatedVariant.data.price}`);
+  log('12', `Updated extra variant price to ${updatedVariant.data.price}`);
 
   await apiRequest(
     `/menu/products/${state.tempProductId}/variants/${createdVariantId}`,
@@ -273,12 +348,27 @@ async function main() {
       method: 'DELETE',
     },
   );
-  log('11', `Deleted extra variant ${createdVariantId}`);
+  log('13', `Deleted extra variant ${createdVariantId}`);
+
+  const inventoryMovements = await apiRequest(
+    `/menu/inventory/products/${state.tempProductId}/movements?limit=5`,
+  );
+
+  if (
+    !Array.isArray(inventoryMovements.data) ||
+    inventoryMovements.data.length === 0
+  ) {
+    throw new Error('Inventory movement history was not returned');
+  }
+
+  log(
+    '14',
+    `Inventory movement history returned ${inventoryMovements.data.length} entry/entries`,
+  );
 
   const publicSearch = await apiRequest(
     `/menu/products/public/${encodeURIComponent(bakerySlug)}?search=${encodeURIComponent(`Smoke Product ${runId}`)}`,
     {
-      token: null,
       expectedStatus: [200],
     },
   );
@@ -294,7 +384,7 @@ async function main() {
   }
 
   log(
-    '12',
+    '15',
     `Public search returned ${publicSearchProducts.length} matching product(s)`,
   );
 
@@ -315,7 +405,7 @@ async function main() {
     },
   });
   state.tempCustomerId = requireId(createdCustomer.data, 'Customer');
-  log('13', `Created temp customer ${state.tempCustomerId}`);
+  log('16', `Created temp customer ${state.tempCustomerId}`);
 
   const createdOrder = await apiRequest('/orders', {
     method: 'POST',
@@ -333,7 +423,7 @@ async function main() {
     },
   });
   const orderId = requireId(createdOrder.data, 'Order');
-  log('14', `Created order ${createdOrder.data.orderNumber}`);
+  log('17', `Created order ${createdOrder.data.orderNumber}`);
 
   const paymentIntent = await apiRequest('/payments/intents', {
     method: 'POST',
@@ -354,7 +444,7 @@ async function main() {
     throw new Error('Provider payment id missing from payment intent response');
   }
 
-  log('15', `Created payment intent ${providerPaymentId}`);
+  log('18', `Created payment intent ${providerPaymentId}`);
 
   const verifiedPayment = await apiRequest('/payments/verify', {
     method: 'POST',
@@ -367,16 +457,16 @@ async function main() {
       },
     },
   });
-  log('16', `Verified payment with status ${verifiedPayment.data.status}`);
+  log('19', `Verified payment with status ${verifiedPayment.data.status}`);
 
   const analytics = await apiRequest('/analytics/overview');
   log(
-    '17',
+    '20',
     `Analytics overview returned totalOrders=${analytics.data.totalOrders} totalSales=${analytics.data.totalSales}`,
   );
 
   const paidOrders = await apiRequest('/orders?paymentStatus=PAID');
-  log('18', `Paid order query returned ${paidOrders.data.length} order(s)`);
+  log('21', `Paid order query returned ${paidOrders.data.length} order(s)`);
 
   log('done', 'Full smoke test completed successfully');
 }

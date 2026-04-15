@@ -1,0 +1,9 @@
+export enum LeadActivityType {
+  NOTE = 'NOTE',
+  CALL = 'CALL',
+  WHATSAPP = 'WHATSAPP',
+  EMAIL = 'EMAIL',
+  MEETING = 'MEETING',
+  FOLLOW_UP = 'FOLLOW_UP',
+  PROPOSAL_SENT = 'PROPOSAL_SENT',
+}

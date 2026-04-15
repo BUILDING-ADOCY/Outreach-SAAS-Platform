@@ -27,12 +27,15 @@ let HttpExceptionFilter = HttpExceptionFilter_1 = class HttpExceptionFilter {
         const messageValue = typeof exceptionResponse === 'string'
             ? exceptionResponse
             : (exceptionResponse.message ?? 'Request failed');
-        const errors = Array.isArray(messageValue) ? messageValue : [];
+        const errors = typeof exceptionResponse === 'string'
+            ? []
+            : (exceptionResponse.errors ??
+                (Array.isArray(messageValue) ? messageValue : []));
         const message = Array.isArray(messageValue)
             ? messageValue.join(', ')
             : messageValue;
         if (status >= 500) {
-            this.logger.error(`${request.method} ${request.url}`, exception instanceof Error ? exception.stack : undefined);
+            this.logger.error(`${request.method} ${request.url} correlationId=${request.correlationId ?? 'n/a'}`, exception instanceof Error ? exception.stack : undefined);
         }
         response.status(status).json({
             success: false,

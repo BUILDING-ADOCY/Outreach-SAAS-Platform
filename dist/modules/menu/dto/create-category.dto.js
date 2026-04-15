@@ -10,9 +10,13 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CreateCategoryDto = void 0;
+const openapi = require("@nestjs/swagger");
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class CreateCategoryDto {
+    static _OPENAPI_METADATA_FACTORY() {
+        return { name: { required: true, type: () => String, minLength: 2, maxLength: 120 }, description: { required: false, type: () => String, minLength: 2, maxLength: 1000 }, isActive: { required: false, type: () => Boolean }, sortOrder: { required: false, type: () => Number, minimum: 0 } };
+    }
 }
 exports.CreateCategoryDto = CreateCategoryDto;
 __decorate([

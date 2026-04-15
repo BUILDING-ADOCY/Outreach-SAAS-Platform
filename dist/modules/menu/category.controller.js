@@ -13,6 +13,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CategoryController = void 0;
+const openapi = require("@nestjs/swagger");
 const common_1 = require("@nestjs/common");
 const swagger_1 = require("@nestjs/swagger");
 const current_bakery_decorator_1 = require("../../common/decorators/current-bakery.decorator");
@@ -72,6 +73,7 @@ __decorate([
         description: 'The user does not have permission to manage categories.',
     }),
     (0, common_1.Post)(),
+    openapi.ApiResponse({ status: 201 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
@@ -85,6 +87,7 @@ __decorate([
     (0, common_1.Get)(),
     (0, swagger_1.ApiOkResponse)({ description: 'Categories fetched successfully.' }),
     (0, swagger_1.ApiUnauthorizedResponse)({ description: 'A valid bearer token is required.' }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
@@ -101,6 +104,7 @@ __decorate([
         format: 'uuid',
     }),
     (0, swagger_1.ApiOkResponse)({ description: 'Category fetched successfully.' }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
     __param(1, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
@@ -119,6 +123,7 @@ __decorate([
     }),
     (0, swagger_1.ApiBody)({ type: update_category_dto_1.UpdateCategoryDto }),
     (0, swagger_1.ApiOkResponse)({ description: 'Category updated successfully.' }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
     __param(1, (0, common_1.Param)('id')),
     __param(2, (0, common_1.Body)()),
@@ -137,6 +142,7 @@ __decorate([
         format: 'uuid',
     }),
     (0, swagger_1.ApiOkResponse)({ description: 'Category deleted successfully.' }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
     __param(1, (0, common_1.Param)('id')),
     __metadata("design:type", Function),

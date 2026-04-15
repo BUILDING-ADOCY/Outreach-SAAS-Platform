@@ -1,7 +1,16 @@
-import { Body, Controller, Get, Patch, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Patch,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiBody,
+  ApiCreatedResponse,
   ApiForbiddenResponse,
   ApiOkResponse,
   ApiOperation,
@@ -9,11 +18,13 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { CurrentBakery } from '../../common/decorators/current-bakery.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { UserRole } from '../../common/enums/user-role.enum';
 import { BakeryGuard } from '../../common/guards/bakery.guard';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
+import { UpdateBillingStatusDto } from './dto/update-billing-status.dto';
 import { UpdateBakeryProfileDto } from './dto/update-bakery-profile.dto';
 import { UpdateBakerySettingsDto } from './dto/update-bakery-settings.dto';
 import { BakeryService } from './bakery.service';
@@ -56,11 +67,18 @@ export class BakeryController {
   })
   async updateBakeryProfile(
     @CurrentBakery() bakeryId: string,
+    @CurrentUser('identityUserId') identityUserId: string,
     @Body() updateDto: UpdateBakeryProfileDto,
+    @Req() request: { correlationId?: string },
   ) {
     return {
       message: 'Bakery profile updated successfully',
-      data: await this.bakeryService.updateBakeryProfile(bakeryId, updateDto),
+      data: await this.bakeryService.updateBakeryProfile(
+        bakeryId,
+        updateDto,
+        identityUserId,
+        request.correlationId,
+      ),
     };
   }
 
@@ -94,11 +112,128 @@ export class BakeryController {
   })
   async updateBakerySettings(
     @CurrentBakery() bakeryId: string,
+    @CurrentUser('identityUserId') identityUserId: string,
     @Body() updateDto: UpdateBakerySettingsDto,
+    @Req() request: { correlationId?: string },
   ) {
     return {
       message: 'Bakery settings updated successfully',
-      data: await this.bakeryService.updateBakerySettings(bakeryId, updateDto),
+      data: await this.bakeryService.updateBakerySettings(
+        bakeryId,
+        updateDto,
+        identityUserId,
+        request.correlationId,
+      ),
+    };
+  }
+
+  @Roles(UserRole.OWNER, UserRole.ADMIN)
+  @ApiOperation({
+    summary: 'Mark bakery payment account configuration status',
+  })
+  @Post('billing/configuration')
+  @ApiBody({ type: UpdateBillingStatusDto })
+  @ApiCreatedResponse({
+    description: 'Bakery billing configuration updated successfully.',
+  })
+  async updateBillingStatus(
+    @CurrentBakery() bakeryId: string,
+    @CurrentUser('identityUserId') identityUserId: string,
+    @Body() updateDto: UpdateBillingStatusDto,
+    @Req() request: { correlationId?: string },
+  ) {
+    return {
+      message: 'Bakery billing configuration updated successfully',
+      data: await this.bakeryService.updateBillingStatus(
+        bakeryId,
+        updateDto,
+        identityUserId,
+        request.correlationId,
+      ),
+    };
+  }
+
+  @Roles(UserRole.OWNER, UserRole.ADMIN)
+  @ApiOperation({
+    summary: 'Accept bakery platform terms',
+  })
+  @Post('accept-terms')
+  @ApiOkResponse({ description: 'Bakery terms accepted successfully.' })
+  async acceptTerms(
+    @CurrentBakery() bakeryId: string,
+    @CurrentUser('identityUserId') identityUserId: string,
+    @Req() request: { correlationId?: string },
+  ) {
+    return {
+      message: 'Bakery terms accepted successfully',
+      data: await this.bakeryService.acceptTerms(
+        bakeryId,
+        identityUserId,
+        request.correlationId,
+      ),
+    };
+  }
+
+  @Roles(UserRole.OWNER, UserRole.ADMIN)
+  @ApiOperation({
+    summary: 'Get storefront publish eligibility',
+  })
+  @Get('publish-eligibility')
+  @ApiOkResponse({
+    description: 'Bakery publish eligibility returned successfully.',
+  })
+  async getPublishEligibility(
+    @CurrentBakery() bakeryId: string,
+    @Req() request: { correlationId?: string },
+  ) {
+    return {
+      message: 'Bakery publish eligibility fetched successfully',
+      data: await this.bakeryService.getPublishEligibility(
+        bakeryId,
+        request.correlationId,
+      ),
+    };
+  }
+
+  @Roles(UserRole.OWNER, UserRole.ADMIN)
+  @ApiOperation({
+    summary: 'Publish the bakery storefront',
+  })
+  @Post('publish')
+  @ApiOkResponse({ description: 'Bakery storefront published successfully.' })
+  async publishBakery(
+    @CurrentBakery() bakeryId: string,
+    @CurrentUser('identityUserId') identityUserId: string,
+    @Req() request: { correlationId?: string },
+  ) {
+    return {
+      message: 'Bakery storefront published successfully',
+      data: await this.bakeryService.publishBakery(
+        bakeryId,
+        identityUserId,
+        request.correlationId,
+      ),
+    };
+  }
+
+  @Roles(UserRole.OWNER, UserRole.ADMIN)
+  @ApiOperation({
+    summary: 'Unpublish the bakery storefront',
+  })
+  @Post('unpublish')
+  @ApiOkResponse({ description: 'Bakery storefront unpublished successfully.' })
+  async unpublishBakery(
+    @CurrentBakery() bakeryId: string,
+    @CurrentUser('identityUserId') identityUserId: string,
+    @Req() request: { correlationId?: string },
+  ) {
+    return {
+      message: 'Bakery storefront unpublished successfully',
+      data: await this.bakeryService.unpublishBakery(
+        bakeryId,
+        identityUserId,
+        request.correlationId,
+      ),
     };
   }
 }

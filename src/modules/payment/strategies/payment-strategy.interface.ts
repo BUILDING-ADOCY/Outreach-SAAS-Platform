@@ -38,6 +38,7 @@ export interface PaymentRefundInput {
 
 export interface PaymentRefundResult {
   status: PaymentStatus;
+  providerRefundId?: string;
   refundedAt?: Date;
   metadata?: Record<string, unknown>;
 }

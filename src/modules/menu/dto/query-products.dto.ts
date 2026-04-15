@@ -15,6 +15,13 @@ export class QueryProductsDto {
   @IsUUID()
   categoryId?: string;
 
+  @ApiPropertyOptional({
+    example: '4d7dd0ef-0d6b-4a36-98b6-1177a7d1db96',
+  })
+  @IsOptional()
+  @IsUUID()
+  locationId?: string;
+
   @ApiPropertyOptional({ example: true })
   @IsOptional()
   @IsBoolean()
@@ -24,6 +31,11 @@ export class QueryProductsDto {
   @IsOptional()
   @IsBoolean()
   available?: boolean;
+
+  @ApiPropertyOptional({ example: true })
+  @IsOptional()
+  @IsBoolean()
+  published?: boolean;
 
   @ApiPropertyOptional({ example: 'croissant' })
   @IsOptional()

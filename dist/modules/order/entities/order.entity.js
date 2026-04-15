@@ -10,15 +10,21 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Order = void 0;
+const openapi = require("@nestjs/swagger");
 const typeorm_1 = require("typeorm");
 const delivery_type_enum_1 = require("../../../common/enums/delivery-type.enum");
 const order_status_enum_1 = require("../../../common/enums/order-status.enum");
 const payment_status_enum_1 = require("../../../common/enums/payment-status.enum");
 const bakery_entity_1 = require("../../bakery/entities/bakery.entity");
 const customer_entity_1 = require("../../customer/entities/customer.entity");
+const location_entity_1 = require("../../location/entities/location.entity");
 const payment_entity_1 = require("../../payment/entities/payment.entity");
 const order_item_entity_1 = require("./order-item.entity");
+const order_event_entity_1 = require("./order-event.entity");
 let Order = class Order {
+    static _OPENAPI_METADATA_FACTORY() {
+        return { id: { required: true, type: () => String }, bakeryId: { required: true, type: () => String }, bakery: { required: true, type: () => require("../../bakery/entities/bakery.entity").Bakery }, customerId: { required: true, type: () => String, nullable: true }, customer: { required: true, type: () => require("../../customer/entities/customer.entity").Customer, nullable: true }, locationId: { required: true, type: () => String }, location: { required: true, type: () => require("../../location/entities/location.entity").Location }, orderNumber: { required: true, type: () => String }, status: { required: true, enum: require("../../../common/enums/order-status.enum").OrderStatus }, subtotal: { required: true, type: () => Number }, taxAmount: { required: true, type: () => Number }, deliveryFee: { required: true, type: () => Number }, discountAmount: { required: true, type: () => Number }, totalAmount: { required: true, type: () => Number }, notes: { required: true, type: () => String, nullable: true }, deliveryType: { required: true, enum: require("../../../common/enums/delivery-type.enum").DeliveryType }, paymentStatus: { required: true, enum: require("../../../common/enums/payment-status.enum").PaymentStatus }, placedAt: { required: true, type: () => Date }, items: { required: true, type: () => [require("./order-item.entity").OrderItem] }, payments: { required: true, type: () => [require("../../payment/entities/payment.entity").Payment] }, events: { required: true, type: () => [require("./order-event.entity").OrderEvent] }, createdAt: { required: true, type: () => Date }, updatedAt: { required: true, type: () => Date }, deletedAt: { required: true, type: () => Date, nullable: true } };
+    }
 };
 exports.Order = Order;
 __decorate([
@@ -48,6 +54,17 @@ __decorate([
     (0, typeorm_1.JoinColumn)({ name: 'customerId' }),
     __metadata("design:type", Object)
 ], Order.prototype, "customer", void 0);
+__decorate([
+    (0, typeorm_1.Column)('uuid'),
+    __metadata("design:type", String)
+], Order.prototype, "locationId", void 0);
+__decorate([
+    (0, typeorm_1.ManyToOne)(() => location_entity_1.Location, {
+        onDelete: 'RESTRICT',
+    }),
+    (0, typeorm_1.JoinColumn)({ name: 'locationId' }),
+    __metadata("design:type", location_entity_1.Location)
+], Order.prototype, "location", void 0);
 __decorate([
     (0, typeorm_1.Column)({ length: 40 }),
     __metadata("design:type", String)
@@ -111,6 +128,10 @@ __decorate([
     (0, typeorm_1.OneToMany)(() => payment_entity_1.Payment, (payment) => payment.order),
     __metadata("design:type", Array)
 ], Order.prototype, "payments", void 0);
+__decorate([
+    (0, typeorm_1.OneToMany)(() => order_event_entity_1.OrderEvent, (event) => event.order),
+    __metadata("design:type", Array)
+], Order.prototype, "events", void 0);
 __decorate([
     (0, typeorm_1.CreateDateColumn)(),
     __metadata("design:type", Date)

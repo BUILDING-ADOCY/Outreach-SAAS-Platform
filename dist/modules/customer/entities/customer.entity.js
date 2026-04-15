@@ -10,10 +10,14 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Customer = void 0;
+const openapi = require("@nestjs/swagger");
 const typeorm_1 = require("typeorm");
 const bakery_entity_1 = require("../../bakery/entities/bakery.entity");
 const order_entity_1 = require("../../order/entities/order.entity");
 let Customer = class Customer {
+    static _OPENAPI_METADATA_FACTORY() {
+        return { id: { required: true, type: () => String }, bakeryId: { required: true, type: () => String }, bakery: { required: true, type: () => require("../../bakery/entities/bakery.entity").Bakery }, name: { required: true, type: () => String }, email: { required: true, type: () => String, nullable: true }, phone: { required: true, type: () => String, nullable: true }, addressLine1: { required: true, type: () => String, nullable: true }, addressLine2: { required: true, type: () => String, nullable: true }, city: { required: true, type: () => String, nullable: true }, state: { required: true, type: () => String, nullable: true }, country: { required: true, type: () => String, nullable: true }, postalCode: { required: true, type: () => String, nullable: true }, notes: { required: true, type: () => String, nullable: true }, orders: { required: true, type: () => [require("../../order/entities/order.entity").Order] }, createdAt: { required: true, type: () => Date }, updatedAt: { required: true, type: () => Date }, deletedAt: { required: true, type: () => Date, nullable: true } };
+    }
 };
 exports.Customer = Customer;
 __decorate([

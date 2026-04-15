@@ -1,6 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { AppQueueService } from '../../infrastructure/queue/queue.service';
+import { APP_QUEUE_NAMES } from '../../infrastructure/queue/queue.constants';
 import {
   NOTIFICATION_PROVIDER,
+  NotificationMessage,
   NotificationProvider,
 } from './providers/notification-provider.interface';
 import { renderBakeryWelcomeTemplate } from './templates/bakery-welcome.template';
@@ -10,6 +13,7 @@ import { renderOrderStatusUpdateTemplate } from './templates/order-status-update
 @Injectable()
 export class NotificationService {
   constructor(
+    private readonly queueService: AppQueueService,
     @Inject(NOTIFICATION_PROVIDER)
     private readonly notificationProvider: NotificationProvider,
   ) {}
@@ -20,7 +24,7 @@ export class NotificationService {
     bakeryName: string;
   }): Promise<boolean> {
     const template = renderBakeryWelcomeTemplate(params);
-    await this.notificationProvider.send({
+    await this.enqueue({
       to: params.to,
       ...template,
     });
@@ -45,7 +49,7 @@ export class NotificationService {
       currency: params.currency,
     });
 
-    await this.notificationProvider.send({
+    await this.enqueue({
       to: params.to,
       ...template,
     });
@@ -69,11 +73,25 @@ export class NotificationService {
       status: params.status,
     });
 
-    await this.notificationProvider.send({
+    await this.enqueue({
       to: params.to,
       ...template,
     });
 
     return true;
+  }
+
+  async deliver(message: NotificationMessage): Promise<void> {
+    await this.notificationProvider.send(message);
+  }
+
+  private async enqueue(message: NotificationMessage): Promise<void> {
+    await this.queueService.enqueue(
+      APP_QUEUE_NAMES.NOTIFICATIONS,
+      'notification.send',
+      {
+        message,
+      },
+    );
   }
 }

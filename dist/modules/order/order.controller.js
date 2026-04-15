@@ -13,9 +13,12 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.OrderController = void 0;
+const openapi = require("@nestjs/swagger");
 const common_1 = require("@nestjs/common");
 const swagger_1 = require("@nestjs/swagger");
 const current_bakery_decorator_1 = require("../../common/decorators/current-bakery.decorator");
+const current_user_decorator_1 = require("../../common/decorators/current-user.decorator");
+const idempotent_decorator_1 = require("../../common/decorators/idempotent.decorator");
 const roles_decorator_1 = require("../../common/decorators/roles.decorator");
 const order_status_enum_1 = require("../../common/enums/order-status.enum");
 const payment_status_enum_1 = require("../../common/enums/payment-status.enum");
@@ -32,10 +35,13 @@ let OrderController = class OrderController {
     constructor(orderService) {
         this.orderService = orderService;
     }
-    async createOrder(bakeryId, dto) {
+    async createOrder(bakeryId, actorIdentityUserId, dto, request) {
         return {
             message: 'Order created successfully',
-            data: await this.orderService.createOrder(bakeryId, dto),
+            data: await this.orderService.createOrder(bakeryId, dto, {
+                actorIdentityUserId,
+                correlationId: request.correlationId,
+            }),
         };
     }
     async listOrders(bakeryId, query) {
@@ -50,16 +56,16 @@ let OrderController = class OrderController {
             data: await this.orderService.getOrderById(bakeryId, orderId),
         };
     }
-    async updateOrderStatus(bakeryId, orderId, dto) {
+    async updateOrderStatus(bakeryId, actorIdentityUserId, orderId, dto, request) {
         return {
             message: 'Order status updated successfully',
-            data: await this.orderService.updateOrderStatus(bakeryId, orderId, dto),
+            data: await this.orderService.updateOrderStatus(bakeryId, orderId, dto, actorIdentityUserId, request.correlationId),
         };
     }
-    async cancelOrder(bakeryId, orderId, dto) {
+    async cancelOrder(bakeryId, actorIdentityUserId, orderId, dto, request) {
         return {
             message: 'Order cancelled successfully',
-            data: await this.orderService.cancelOrder(bakeryId, orderId, dto),
+            data: await this.orderService.cancelOrder(bakeryId, orderId, dto, actorIdentityUserId, request.correlationId),
         };
     }
 };
@@ -72,10 +78,14 @@ __decorate([
     (0, swagger_1.ApiBody)({ type: create_order_dto_1.CreateOrderDto }),
     (0, swagger_1.ApiCreatedResponse)({ description: 'Order created successfully.' }),
     (0, common_1.Post)(),
+    (0, idempotent_decorator_1.Idempotent)({ scope: 'orders:create' }),
+    openapi.ApiResponse({ status: 201 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
-    __param(1, (0, common_1.Body)()),
+    __param(1, (0, current_user_decorator_1.CurrentUser)('identityUserId')),
+    __param(2, (0, common_1.Body)()),
+    __param(3, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, create_order_dto_1.CreateOrderDto]),
+    __metadata("design:paramtypes", [String, String, create_order_dto_1.CreateOrderDto, Object]),
     __metadata("design:returntype", Promise)
 ], OrderController.prototype, "createOrder", null);
 __decorate([
@@ -120,6 +130,7 @@ __decorate([
         description: 'ISO date upper bound.',
     }),
     (0, swagger_1.ApiOkResponse)({ description: 'Orders fetched successfully.' }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
     __param(1, (0, common_1.Query)()),
     __metadata("design:type", Function),
@@ -137,6 +148,7 @@ __decorate([
         format: 'uuid',
     }),
     (0, swagger_1.ApiOkResponse)({ description: 'Order fetched successfully.' }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
     __param(1, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
@@ -155,11 +167,14 @@ __decorate([
     }),
     (0, swagger_1.ApiBody)({ type: update_order_status_dto_1.UpdateOrderStatusDto }),
     (0, swagger_1.ApiOkResponse)({ description: 'Order status updated successfully.' }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
-    __param(1, (0, common_1.Param)('id')),
-    __param(2, (0, common_1.Body)()),
+    __param(1, (0, current_user_decorator_1.CurrentUser)('identityUserId')),
+    __param(2, (0, common_1.Param)('id')),
+    __param(3, (0, common_1.Body)()),
+    __param(4, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, update_order_status_dto_1.UpdateOrderStatusDto]),
+    __metadata("design:paramtypes", [String, String, String, update_order_status_dto_1.UpdateOrderStatusDto, Object]),
     __metadata("design:returntype", Promise)
 ], OrderController.prototype, "updateOrderStatus", null);
 __decorate([
@@ -174,11 +189,14 @@ __decorate([
     }),
     (0, swagger_1.ApiBody)({ type: cancel_order_dto_1.CancelOrderDto }),
     (0, swagger_1.ApiOkResponse)({ description: 'Order cancelled successfully.' }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
-    __param(1, (0, common_1.Param)('id')),
-    __param(2, (0, common_1.Body)()),
+    __param(1, (0, current_user_decorator_1.CurrentUser)('identityUserId')),
+    __param(2, (0, common_1.Param)('id')),
+    __param(3, (0, common_1.Body)()),
+    __param(4, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, cancel_order_dto_1.CancelOrderDto]),
+    __metadata("design:paramtypes", [String, String, String, cancel_order_dto_1.CancelOrderDto, Object]),
     __metadata("design:returntype", Promise)
 ], OrderController.prototype, "cancelOrder", null);
 exports.OrderController = OrderController = __decorate([

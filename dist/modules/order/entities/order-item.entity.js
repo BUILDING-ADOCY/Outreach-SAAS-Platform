@@ -10,11 +10,15 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.OrderItem = void 0;
+const openapi = require("@nestjs/swagger");
 const typeorm_1 = require("typeorm");
 const product_variant_entity_1 = require("../../menu/entities/product-variant.entity");
 const product_entity_1 = require("../../menu/entities/product.entity");
 const order_entity_1 = require("./order.entity");
 let OrderItem = class OrderItem {
+    static _OPENAPI_METADATA_FACTORY() {
+        return { id: { required: true, type: () => String }, orderId: { required: true, type: () => String }, order: { required: true, type: () => require("./order.entity").Order }, productId: { required: true, type: () => String }, product: { required: true, type: () => require("../../menu/entities/product.entity").Product }, productVariantId: { required: true, type: () => String, nullable: true }, productVariant: { required: true, type: () => require("../../menu/entities/product-variant.entity").ProductVariant, nullable: true }, productNameSnapshot: { required: true, type: () => String }, variantNameSnapshot: { required: true, type: () => String, nullable: true }, unitPrice: { required: true, type: () => Number }, quantity: { required: true, type: () => Number }, lineTotal: { required: true, type: () => Number }, createdAt: { required: true, type: () => Date }, updatedAt: { required: true, type: () => Date } };
+    }
 };
 exports.OrderItem = OrderItem;
 __decorate([

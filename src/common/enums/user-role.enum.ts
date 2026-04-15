@@ -3,4 +3,5 @@ export enum UserRole {
   ADMIN = 'ADMIN',
   STAFF = 'STAFF',
   CUSTOMER = 'CUSTOMER',
+  PLATFORM_ADMIN = 'PLATFORM_ADMIN',
 }

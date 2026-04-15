@@ -10,9 +10,13 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateBakeryProfileDto = void 0;
+const openapi = require("@nestjs/swagger");
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class UpdateBakeryProfileDto {
+    static _OPENAPI_METADATA_FACTORY() {
+        return { name: { required: false, type: () => String, minLength: 2, maxLength: 150 }, slug: { required: false, type: () => String, minLength: 2, maxLength: 160 }, email: { required: false, type: () => String, format: "email" }, phone: { required: false, type: () => String, minLength: 7, maxLength: 20 }, address: { required: false, type: () => String, minLength: 2, maxLength: 255 }, city: { required: false, type: () => String, minLength: 2, maxLength: 100 }, state: { required: false, type: () => String, minLength: 2, maxLength: 100 }, country: { required: false, type: () => String, minLength: 2, maxLength: 100 }, postalCode: { required: false, type: () => String, minLength: 2, maxLength: 20 }, logoUrl: { required: false, type: () => String, format: "uri" }, bannerUrl: { required: false, type: () => String, format: "uri" }, isActive: { required: false, type: () => Boolean } };
+    }
 }
 exports.UpdateBakeryProfileDto = UpdateBakeryProfileDto;
 __decorate([

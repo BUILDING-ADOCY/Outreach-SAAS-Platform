@@ -43,6 +43,13 @@ export class CreateOrderDto {
   @IsUUID()
   customerId?: string;
 
+  @ApiPropertyOptional({
+    example: 'e0f33721-9f65-4cfe-b0d6-568adce1f33d',
+  })
+  @IsOptional()
+  @IsUUID()
+  locationId?: string;
+
   @ApiProperty({
     type: () => CreateOrderItemDto,
     isArray: true,

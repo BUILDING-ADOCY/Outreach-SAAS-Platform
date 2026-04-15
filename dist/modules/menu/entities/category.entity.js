@@ -10,10 +10,14 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Category = void 0;
+const openapi = require("@nestjs/swagger");
 const typeorm_1 = require("typeorm");
 const bakery_entity_1 = require("../../bakery/entities/bakery.entity");
 const product_entity_1 = require("./product.entity");
 let Category = class Category {
+    static _OPENAPI_METADATA_FACTORY() {
+        return { id: { required: true, type: () => String }, bakeryId: { required: true, type: () => String }, bakery: { required: true, type: () => require("../../bakery/entities/bakery.entity").Bakery }, name: { required: true, type: () => String }, description: { required: true, type: () => String, nullable: true }, isActive: { required: true, type: () => Boolean }, sortOrder: { required: true, type: () => Number }, products: { required: true, type: () => [require("./product.entity").Product] }, createdAt: { required: true, type: () => Date }, updatedAt: { required: true, type: () => Date }, deletedAt: { required: true, type: () => Date, nullable: true } };
+    }
 };
 exports.Category = Category;
 __decorate([

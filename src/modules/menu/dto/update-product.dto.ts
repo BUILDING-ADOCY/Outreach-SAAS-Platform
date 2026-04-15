@@ -51,6 +51,12 @@ export class UpdateProductDto {
   @Min(0)
   compareAtPrice?: number;
 
+  @ApiPropertyOptional({ example: 3.2, minimum: 0 })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  costPrice?: number;
+
   @ApiPropertyOptional({ example: 'CROISSANT-CHOC' })
   @IsOptional()
   @IsString()
@@ -61,6 +67,11 @@ export class UpdateProductDto {
   @IsOptional()
   @IsBoolean()
   isAvailable?: boolean;
+
+  @ApiPropertyOptional({ example: true })
+  @IsOptional()
+  @IsBoolean()
+  isPublished?: boolean;
 
   @ApiPropertyOptional({ example: true })
   @IsOptional()
@@ -79,4 +90,21 @@ export class UpdateProductDto {
   @IsInt()
   @Min(0)
   preparationTimeMinutes?: number;
+
+  @ApiPropertyOptional({ example: true })
+  @IsOptional()
+  @IsBoolean()
+  trackInventory?: boolean;
+
+  @ApiPropertyOptional({ example: 24, minimum: 0 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  stockQuantity?: number;
+
+  @ApiPropertyOptional({ example: 5, minimum: 0 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  lowStockThreshold?: number;
 }

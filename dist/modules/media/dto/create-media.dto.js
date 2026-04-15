@@ -10,9 +10,13 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CreateMediaDto = void 0;
+const openapi = require("@nestjs/swagger");
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class CreateMediaDto {
+    static _OPENAPI_METADATA_FACTORY() {
+        return { fileName: { required: true, type: () => String, minLength: 1, maxLength: 255 }, originalName: { required: true, type: () => String, minLength: 1, maxLength: 255 }, mimeType: { required: true, type: () => String, minLength: 1, maxLength: 100 }, size: { required: true, type: () => Number, minimum: 1 }, url: { required: true, type: () => String, format: "uri" }, altText: { required: false, type: () => String, minLength: 1, maxLength: 255 } };
+    }
 }
 exports.CreateMediaDto = CreateMediaDto;
 __decorate([

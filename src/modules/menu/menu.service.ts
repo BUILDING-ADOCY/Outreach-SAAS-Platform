@@ -4,9 +4,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
+import { DataSource, EntityManager, Repository } from 'typeorm';
+import { InventoryMovementType } from '../../common/enums/inventory-movement-type.enum';
 import { Bakery } from '../bakery/entities/bakery.entity';
+import { IdentityDomainSyncService } from '../identity-client/identity-domain-sync.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { CreateProductDto } from './dto/create-product.dto';
 import { CreateProductVariantDto } from './dto/create-product-variant.dto';
@@ -15,12 +17,16 @@ import { UpdateCategoryDto } from './dto/update-category.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { UpdateProductVariantDto } from './dto/update-product-variant.dto';
 import { Category } from './entities/category.entity';
+import { InventoryMovement } from './entities/inventory-movement.entity';
 import { ProductVariant } from './entities/product-variant.entity';
 import { Product } from './entities/product.entity';
+import { buildStorefrontProductView } from './inventory.utils';
 
 @Injectable()
 export class MenuService {
   constructor(
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
     @InjectRepository(Bakery)
     private readonly bakeryRepository: Repository<Bakery>,
     @InjectRepository(Category)
@@ -29,6 +35,9 @@ export class MenuService {
     private readonly productRepository: Repository<Product>,
     @InjectRepository(ProductVariant)
     private readonly productVariantRepository: Repository<ProductVariant>,
+    @InjectRepository(InventoryMovement)
+    private readonly inventoryMovementRepository: Repository<InventoryMovement>,
+    private readonly identityDomainSyncService: IdentityDomainSyncService,
   ) {}
 
   async createCategory(
@@ -144,46 +153,107 @@ export class MenuService {
   async createProduct(
     bakeryId: string,
     dto: CreateProductDto,
+    performedBy?: string,
   ): Promise<Product> {
-    await this.getCategoryById(bakeryId, dto.categoryId);
+    this.validatePricePair(dto.price, dto.compareAtPrice);
+    this.assertProductInventoryConfiguration(dto);
 
-    const product = await this.productRepository.save(
-      this.productRepository.create({
-        bakeryId,
-        categoryId: dto.categoryId,
-        name: dto.name.trim(),
-        slug: await this.ensureUniqueProductSlug(
-          bakeryId,
-          dto.slug ?? dto.name,
-        ),
-        description: dto.description?.trim() ?? null,
-        price: dto.price,
-        compareAtPrice: dto.compareAtPrice ?? null,
-        sku: dto.sku?.trim() ?? null,
-        isAvailable: dto.isAvailable ?? true,
-        isFeatured: dto.isFeatured ?? false,
-        imageUrl: dto.imageUrl ?? null,
-        preparationTimeMinutes: dto.preparationTimeMinutes ?? 0,
-      }),
-    );
-
-    if (dto.variants?.length) {
-      const variants = this.normalizeVariantDefaults(dto.variants).map(
-        (variant) =>
-          this.productVariantRepository.create({
-            productId: product.id,
-            name: variant.name.trim(),
-            price: variant.price,
-            sku: variant.sku?.trim() ?? null,
-            isDefault: variant.isDefault ?? false,
-            stockQuantity: variant.stockQuantity ?? 0,
-          }),
-      );
-
-      await this.productVariantRepository.save(variants);
+    for (const variant of dto.variants ?? []) {
+      this.validatePricePair(variant.price, variant.compareAtPrice);
     }
 
-    return this.getProductById(bakeryId, product.id);
+    const productId = await this.dataSource.transaction(async (manager) => {
+      await this.getCategoryById(bakeryId, dto.categoryId);
+
+      const productRepository = manager.getRepository(Product);
+      const variantRepository = manager.getRepository(ProductVariant);
+      const hasVariants = Boolean(dto.variants?.length);
+
+      const product = await productRepository.save(
+        productRepository.create({
+          bakeryId,
+          categoryId: dto.categoryId,
+          name: dto.name.trim(),
+          slug: await this.ensureUniqueProductSlug(
+            bakeryId,
+            dto.slug ?? dto.name,
+          ),
+          description: dto.description?.trim() ?? null,
+          price: dto.price,
+          compareAtPrice: dto.compareAtPrice ?? null,
+          costPrice: dto.costPrice ?? null,
+          sku: dto.sku?.trim() ?? null,
+          isAvailable: dto.isAvailable ?? true,
+          isPublished: dto.isPublished ?? true,
+          isFeatured: dto.isFeatured ?? false,
+          imageUrl: dto.imageUrl ?? null,
+          preparationTimeMinutes: dto.preparationTimeMinutes ?? 0,
+          trackInventory: hasVariants ? false : (dto.trackInventory ?? true),
+          stockQuantity: hasVariants ? 0 : (dto.stockQuantity ?? 0),
+          lowStockThreshold: hasVariants ? 0 : (dto.lowStockThreshold ?? 0),
+        }),
+      );
+
+      if (product.trackInventory && product.stockQuantity > 0) {
+        await this.createInventoryMovement(manager, {
+          bakeryId,
+          productId: product.id,
+          type: InventoryMovementType.INITIAL_STOCK,
+          quantityChange: product.stockQuantity,
+          quantityBefore: 0,
+          quantityAfter: product.stockQuantity,
+          unitCost: product.costPrice ?? null,
+          reason: 'Initial product stock created with the product record',
+          reference: 'product:create',
+          performedBy: performedBy ?? null,
+          metadata: null,
+        });
+      }
+
+      if (dto.variants?.length) {
+        const variants = await variantRepository.save(
+          this.normalizeVariantDefaults(dto.variants).map((variant) =>
+            variantRepository.create({
+              productId: product.id,
+              name: variant.name.trim(),
+              price: variant.price,
+              compareAtPrice: variant.compareAtPrice ?? null,
+              costPrice: variant.costPrice ?? product.costPrice ?? null,
+              sku: variant.sku?.trim() ?? null,
+              isDefault: variant.isDefault ?? false,
+              isAvailable: variant.isAvailable ?? true,
+              trackInventory: variant.trackInventory ?? true,
+              stockQuantity: variant.stockQuantity ?? 0,
+              lowStockThreshold: variant.lowStockThreshold ?? 0,
+            }),
+          ),
+        );
+
+        for (const variant of variants) {
+          if (variant.trackInventory && variant.stockQuantity > 0) {
+            await this.createInventoryMovement(manager, {
+              bakeryId,
+              productId: product.id,
+              productVariantId: variant.id,
+              type: InventoryMovementType.INITIAL_STOCK,
+              quantityChange: variant.stockQuantity,
+              quantityBefore: 0,
+              quantityAfter: variant.stockQuantity,
+              unitCost: variant.costPrice ?? product.costPrice ?? null,
+              reason: 'Initial variant stock created with the product record',
+              reference: 'product:create',
+              performedBy: performedBy ?? null,
+              metadata: null,
+            });
+          }
+        }
+      }
+
+      return product.id;
+    });
+
+    await this.identityDomainSyncService.syncBakeryState(bakeryId);
+    return this.getProductById(bakeryId, productId);
   }
 
   async listProducts(
@@ -216,6 +286,12 @@ export class MenuService {
     if (query.available !== undefined) {
       qb.andWhere('product.isAvailable = :available', {
         available: query.available,
+      });
+    }
+
+    if (query.published !== undefined) {
+      qb.andWhere('product.isPublished = :published', {
+        published: query.published,
       });
     }
 
@@ -262,8 +338,30 @@ export class MenuService {
     bakeryId: string,
     productId: string,
     dto: UpdateProductDto,
+    performedBy?: string,
   ): Promise<Product> {
     const product = await this.getProductById(bakeryId, productId);
+    const hasVariants = product.variants.length > 0;
+    const nextPrice = dto.price ?? Number(product.price);
+    const nextCompareAtPrice =
+      dto.compareAtPrice !== undefined
+        ? dto.compareAtPrice
+        : product.compareAtPrice === null
+          ? null
+          : Number(product.compareAtPrice);
+
+    this.validatePricePair(nextPrice, nextCompareAtPrice);
+
+    if (
+      hasVariants &&
+      (dto.trackInventory !== undefined ||
+        dto.stockQuantity !== undefined ||
+        dto.lowStockThreshold !== undefined)
+    ) {
+      throw new BadRequestException(
+        'Inventory for products with variants must be managed at the variant level',
+      );
+    }
 
     if (dto.categoryId && dto.categoryId !== product.categoryId) {
       await this.getCategoryById(bakeryId, dto.categoryId);
@@ -294,12 +392,20 @@ export class MenuService {
       product.compareAtPrice = dto.compareAtPrice;
     }
 
+    if (dto.costPrice !== undefined) {
+      product.costPrice = dto.costPrice;
+    }
+
     if (dto.sku !== undefined) {
       product.sku = dto.sku.trim();
     }
 
     if (dto.isAvailable !== undefined) {
       product.isAvailable = dto.isAvailable;
+    }
+
+    if (dto.isPublished !== undefined) {
+      product.isPublished = dto.isPublished;
     }
 
     if (dto.isFeatured !== undefined) {
@@ -314,7 +420,44 @@ export class MenuService {
       product.preparationTimeMinutes = dto.preparationTimeMinutes;
     }
 
+    const previousStockQuantity = product.stockQuantity;
+
+    if (dto.trackInventory !== undefined) {
+      product.trackInventory = dto.trackInventory;
+    }
+
+    if (dto.stockQuantity !== undefined) {
+      product.stockQuantity = dto.stockQuantity;
+    }
+
+    if (dto.lowStockThreshold !== undefined) {
+      product.lowStockThreshold = dto.lowStockThreshold;
+    }
+
     await this.productRepository.save(product);
+
+    if (
+      !hasVariants &&
+      product.trackInventory &&
+      dto.stockQuantity !== undefined &&
+      dto.stockQuantity !== previousStockQuantity
+    ) {
+      await this.createInventoryMovement(this.dataSource.manager, {
+        bakeryId,
+        productId: product.id,
+        type: InventoryMovementType.MANUAL_ADJUSTMENT,
+        quantityChange: dto.stockQuantity - previousStockQuantity,
+        quantityBefore: previousStockQuantity,
+        quantityAfter: dto.stockQuantity,
+        unitCost: product.costPrice ?? null,
+        reason: 'Inventory quantity updated through product edit',
+        reference: 'product:update',
+        performedBy: performedBy ?? null,
+        metadata: null,
+      });
+    }
+
+    await this.identityDomainSyncService.syncBakeryState(bakeryId);
     return this.getProductById(bakeryId, product.id);
   }
 
@@ -327,35 +470,74 @@ export class MenuService {
       id: productId,
       bakeryId,
     });
+    await this.identityDomainSyncService.syncBakeryState(bakeryId);
   }
 
   async createVariant(
     bakeryId: string,
     productId: string,
     dto: CreateProductVariantDto,
+    performedBy?: string,
   ): Promise<ProductVariant> {
-    await this.getProductById(bakeryId, productId);
+    this.validatePricePair(dto.price, dto.compareAtPrice);
+    const product = await this.getProductById(bakeryId, productId);
+
+    if (
+      product.variants.length === 0 &&
+      product.trackInventory &&
+      product.stockQuantity > 0
+    ) {
+      throw new BadRequestException(
+        'Clear product-level stock before adding product variants',
+      );
+    }
 
     if (dto.isDefault) {
       await this.clearDefaultVariants(productId);
     }
 
-    const existingVariantCount = await this.productVariantRepository.count({
-      where: {
-        productId,
-      },
-    });
-
-    return this.productVariantRepository.save(
+    const existingVariantCount = product.variants.length;
+    const variant = await this.productVariantRepository.save(
       this.productVariantRepository.create({
         productId,
         name: dto.name.trim(),
         price: dto.price,
+        compareAtPrice: dto.compareAtPrice ?? null,
+        costPrice: dto.costPrice ?? product.costPrice ?? null,
         sku: dto.sku?.trim() ?? null,
         isDefault: dto.isDefault ?? existingVariantCount === 0,
+        isAvailable: dto.isAvailable ?? true,
+        trackInventory: dto.trackInventory ?? true,
         stockQuantity: dto.stockQuantity ?? 0,
+        lowStockThreshold: dto.lowStockThreshold ?? 0,
       }),
     );
+
+    if (existingVariantCount === 0) {
+      product.trackInventory = false;
+      product.stockQuantity = 0;
+      product.lowStockThreshold = 0;
+      await this.productRepository.save(product);
+    }
+
+    if (variant.trackInventory && variant.stockQuantity > 0) {
+      await this.createInventoryMovement(this.dataSource.manager, {
+        bakeryId,
+        productId,
+        productVariantId: variant.id,
+        type: InventoryMovementType.INITIAL_STOCK,
+        quantityChange: variant.stockQuantity,
+        quantityBefore: 0,
+        quantityAfter: variant.stockQuantity,
+        unitCost: variant.costPrice ?? product.costPrice ?? null,
+        reason: 'Initial stock created with the new variant',
+        reference: 'variant:create',
+        performedBy: performedBy ?? null,
+        metadata: null,
+      });
+    }
+
+    return variant;
   }
 
   async updateVariant(
@@ -363,6 +545,7 @@ export class MenuService {
     productId: string,
     variantId: string,
     dto: UpdateProductVariantDto,
+    performedBy?: string,
   ): Promise<ProductVariant> {
     await this.getProductById(bakeryId, productId);
 
@@ -377,9 +560,22 @@ export class MenuService {
       throw new NotFoundException('Product variant not found');
     }
 
+    const nextPrice = dto.price ?? Number(variant.price);
+    const nextCompareAtPrice =
+      dto.compareAtPrice !== undefined
+        ? dto.compareAtPrice
+        : variant.compareAtPrice === null
+          ? null
+          : Number(variant.compareAtPrice);
+
+    this.validatePricePair(nextPrice, nextCompareAtPrice);
+
     if (dto.isDefault) {
       await this.clearDefaultVariants(productId);
     }
+
+    const previousStockQuantity = variant.stockQuantity;
+    const wasDefault = variant.isDefault;
 
     if (dto.name !== undefined) {
       variant.name = dto.name.trim();
@@ -387,6 +583,14 @@ export class MenuService {
 
     if (dto.price !== undefined) {
       variant.price = dto.price;
+    }
+
+    if (dto.compareAtPrice !== undefined) {
+      variant.compareAtPrice = dto.compareAtPrice;
+    }
+
+    if (dto.costPrice !== undefined) {
+      variant.costPrice = dto.costPrice;
     }
 
     if (dto.sku !== undefined) {
@@ -397,11 +601,50 @@ export class MenuService {
       variant.isDefault = dto.isDefault;
     }
 
+    if (dto.isAvailable !== undefined) {
+      variant.isAvailable = dto.isAvailable;
+    }
+
+    if (dto.trackInventory !== undefined) {
+      variant.trackInventory = dto.trackInventory;
+    }
+
     if (dto.stockQuantity !== undefined) {
       variant.stockQuantity = dto.stockQuantity;
     }
 
-    return this.productVariantRepository.save(variant);
+    if (dto.lowStockThreshold !== undefined) {
+      variant.lowStockThreshold = dto.lowStockThreshold;
+    }
+
+    const updatedVariant = await this.productVariantRepository.save(variant);
+
+    if (
+      updatedVariant.trackInventory &&
+      dto.stockQuantity !== undefined &&
+      dto.stockQuantity !== previousStockQuantity
+    ) {
+      await this.createInventoryMovement(this.dataSource.manager, {
+        bakeryId,
+        productId,
+        productVariantId: updatedVariant.id,
+        type: InventoryMovementType.MANUAL_ADJUSTMENT,
+        quantityChange: dto.stockQuantity - previousStockQuantity,
+        quantityBefore: previousStockQuantity,
+        quantityAfter: dto.stockQuantity,
+        unitCost: updatedVariant.costPrice ?? null,
+        reason: 'Inventory quantity updated through variant edit',
+        reference: 'variant:update',
+        performedBy: performedBy ?? null,
+        metadata: null,
+      });
+    }
+
+    if (wasDefault && dto.isDefault === false) {
+      await this.ensureFallbackDefaultVariant(productId);
+    }
+
+    return updatedVariant;
   }
 
   async removeVariant(
@@ -409,7 +652,7 @@ export class MenuService {
     productId: string,
     variantId: string,
   ): Promise<void> {
-    await this.getProductById(bakeryId, productId);
+    const product = await this.getProductById(bakeryId, productId);
 
     const variant = await this.productVariantRepository.findOne({
       where: {
@@ -440,6 +683,9 @@ export class MenuService {
       if (fallbackVariant) {
         fallbackVariant.isDefault = true;
         await this.productVariantRepository.save(fallbackVariant);
+      } else {
+        product.trackInventory = true;
+        await this.productRepository.save(product);
       }
     }
   }
@@ -462,20 +708,48 @@ export class MenuService {
     const categories = await this.listCategories(bakery.id, true);
     const products = await this.listProducts(bakery.id, {
       ...query,
-      available: true,
+      available: undefined,
+      published: true,
     });
+    const storefrontProducts = products
+      .filter((product) => product.category?.isActive)
+      .map((product) => {
+        const storefrontProduct = buildStorefrontProductView(product);
+
+        return {
+          ...storefrontProduct,
+          pricing: {
+            ...storefrontProduct.pricing,
+            currency: bakery.settings?.currency ?? 'USD',
+          },
+        };
+      })
+      .filter((product) =>
+        query.available === undefined
+          ? true
+          : product.orderable === query.available,
+      );
 
     return {
       bakery: {
         id: bakery.id,
         name: bakery.name,
         slug: bakery.slug,
+        email: bakery.email,
+        phone: bakery.phone,
+        city: bakery.city,
+        state: bakery.state,
+        country: bakery.country,
         logoUrl: bakery.logoUrl,
         bannerUrl: bakery.bannerUrl,
         currency: bakery.settings?.currency ?? 'USD',
+        allowOnlineOrders: bakery.settings?.allowOnlineOrders ?? false,
+        allowCashOnDelivery: bakery.settings?.allowCashOnDelivery ?? false,
+        defaultPaymentProvider: bakery.settings?.defaultPaymentProvider ?? null,
+        taxRate: bakery.settings?.taxRate ?? 0,
       },
       categories,
-      products: products.filter((product) => product.category?.isActive),
+      products: storefrontProducts,
     };
   }
 
@@ -487,7 +761,7 @@ export class MenuService {
 
     return {
       categories,
-      products,
+      products: products.map((product) => buildStorefrontProductView(product)),
     };
   }
 
@@ -565,6 +839,96 @@ export class MenuService {
       {
         isDefault: false,
       },
+    );
+  }
+
+  private async ensureFallbackDefaultVariant(productId: string): Promise<void> {
+    const currentDefault = await this.productVariantRepository.findOne({
+      where: {
+        productId,
+        isDefault: true,
+      },
+    });
+
+    if (currentDefault) {
+      return;
+    }
+
+    const fallbackVariant = await this.productVariantRepository.findOne({
+      where: {
+        productId,
+      },
+      order: {
+        createdAt: 'ASC',
+      },
+    });
+
+    if (fallbackVariant) {
+      fallbackVariant.isDefault = true;
+      await this.productVariantRepository.save(fallbackVariant);
+    }
+  }
+
+  private validatePricePair(
+    price: number,
+    compareAtPrice?: number | null,
+  ): void {
+    if (
+      compareAtPrice !== null &&
+      compareAtPrice !== undefined &&
+      compareAtPrice < price
+    ) {
+      throw new BadRequestException(
+        'compareAtPrice must be greater than or equal to price',
+      );
+    }
+  }
+
+  private assertProductInventoryConfiguration(dto: CreateProductDto): void {
+    if (
+      dto.variants?.length &&
+      ((dto.stockQuantity ?? 0) > 0 || (dto.lowStockThreshold ?? 0) > 0)
+    ) {
+      throw new BadRequestException(
+        'Use variant-level stock configuration when creating a product with variants',
+      );
+    }
+  }
+
+  private async createInventoryMovement(
+    manager: EntityManager,
+    payload: {
+      bakeryId: string;
+      productId: string;
+      productVariantId?: string | null;
+      type: InventoryMovementType;
+      quantityChange: number;
+      quantityBefore: number;
+      quantityAfter: number;
+      unitCost: number | null;
+      reason: string | null;
+      reference: string | null;
+      performedBy: string | null;
+      metadata: Record<string, unknown> | null;
+    },
+  ): Promise<void> {
+    const movementRepository = manager.getRepository(InventoryMovement);
+
+    await movementRepository.save(
+      movementRepository.create({
+        bakeryId: payload.bakeryId,
+        productId: payload.productId,
+        productVariantId: payload.productVariantId ?? null,
+        type: payload.type,
+        quantityChange: payload.quantityChange,
+        quantityBefore: payload.quantityBefore,
+        quantityAfter: payload.quantityAfter,
+        unitCost: payload.unitCost,
+        reason: payload.reason,
+        reference: payload.reference,
+        performedBy: payload.performedBy,
+        metadata: payload.metadata,
+      }),
     );
   }
 }

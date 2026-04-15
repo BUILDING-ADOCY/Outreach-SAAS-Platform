@@ -10,9 +10,13 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CancelOrderDto = void 0;
+const openapi = require("@nestjs/swagger");
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class CancelOrderDto {
+    static _OPENAPI_METADATA_FACTORY() {
+        return { reason: { required: false, type: () => String, minLength: 2, maxLength: 500 } };
+    }
 }
 exports.CancelOrderDto = CancelOrderDto;
 __decorate([

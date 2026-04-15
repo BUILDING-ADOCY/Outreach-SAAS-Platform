@@ -1,48 +1,13 @@
 "use strict";
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
-    o["default"] = v;
-});
-var __importStar = (this && this.__importStar) || (function () {
-    var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function (o) {
-            var ar = [];
-            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
-            return ar;
-        };
-        return ownKeys(o);
-    };
-    return function (mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
-        __setModuleDefault(result, mod);
-        return result;
-    };
-})();
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 require("reflect-metadata");
-const bcrypt = __importStar(require("bcrypt"));
 const payment_provider_enum_1 = require("../../common/enums/payment-provider.enum");
-const user_role_enum_1 = require("../../common/enums/user-role.enum");
-const user_entity_1 = require("../../modules/auth/entities/user.entity");
 const bakery_settings_entity_1 = require("../../modules/bakery/entities/bakery-settings.entity");
 const bakery_entity_1 = require("../../modules/bakery/entities/bakery.entity");
+const location_entity_1 = require("../../modules/location/entities/location.entity");
 const category_entity_1 = require("../../modules/menu/entities/category.entity");
 const product_variant_entity_1 = require("../../modules/menu/entities/product-variant.entity");
 const product_entity_1 = require("../../modules/menu/entities/product.entity");
@@ -51,7 +16,7 @@ async function seed() {
     await data_source_1.default.initialize();
     const bakeryRepository = data_source_1.default.getRepository(bakery_entity_1.Bakery);
     const bakerySettingsRepository = data_source_1.default.getRepository(bakery_settings_entity_1.BakerySettings);
-    const userRepository = data_source_1.default.getRepository(user_entity_1.User);
+    const locationRepository = data_source_1.default.getRepository(location_entity_1.Location);
     const categoryRepository = data_source_1.default.getRepository(category_entity_1.Category);
     const productRepository = data_source_1.default.getRepository(product_entity_1.Product);
     const variantRepository = data_source_1.default.getRepository(product_variant_entity_1.ProductVariant);
@@ -77,7 +42,10 @@ async function seed() {
         postalCode: '78701',
         logoUrl: 'https://cdn.example.com/sweet-crumbs/logo.png',
         bannerUrl: 'https://cdn.example.com/sweet-crumbs/banner.png',
+        identityOrganizationId: process.env.IDENTITY_SEED_ORGANIZATION_ID?.trim() || null,
         isActive: true,
+        isPublished: true,
+        acceptedTermsAt: new Date(),
     }));
     await bakerySettingsRepository.save(bakerySettingsRepository.create({
         bakeryId: bakery.id,
@@ -88,14 +56,20 @@ async function seed() {
         allowCashOnDelivery: true,
         defaultPaymentProvider: payment_provider_enum_1.PaymentProvider.STRIPE,
         taxRate: 8.25,
+        paymentAccountConfiguredAt: new Date(),
     }));
-    const passwordHash = await bcrypt.hash('Bakery123', 12);
-    await userRepository.save(userRepository.create({
+    await locationRepository.save(locationRepository.create({
         bakeryId: bakery.id,
-        name: 'Avery Baker',
-        email: 'owner@sweetcrumbs.test',
-        passwordHash,
-        role: user_role_enum_1.UserRole.OWNER,
+        name: 'Main Street Storefront',
+        slug: 'main-street',
+        addressLine1: '42 Main Street',
+        city: 'Austin',
+        state: 'Texas',
+        country: 'USA',
+        postalCode: '78701',
+        phone: '+15551234567',
+        timezone: 'America/Chicago',
+        isDefault: true,
         isActive: true,
     }));
     const cakes = await categoryRepository.save(categoryRepository.create({
@@ -120,11 +94,16 @@ async function seed() {
         description: 'Rich chocolate sponge layered with ganache and buttercream.',
         price: 38,
         compareAtPrice: 42,
+        costPrice: 21,
         sku: 'CAKE-CHOC-001',
         isAvailable: true,
+        isPublished: true,
         isFeatured: true,
         imageUrl: 'https://cdn.example.com/sweet-crumbs/products/chocolate-cake.png',
         preparationTimeMinutes: 45,
+        trackInventory: false,
+        stockQuantity: 0,
+        lowStockThreshold: 0,
     }));
     const croissant = await productRepository.save(productRepository.create({
         bakeryId: bakery.id,
@@ -134,44 +113,69 @@ async function seed() {
         description: 'Flaky all-butter croissant baked fresh every morning.',
         price: 4.5,
         compareAtPrice: null,
+        costPrice: 1.8,
         sku: 'PASTRY-CROISSANT-001',
         isAvailable: true,
+        isPublished: true,
         isFeatured: true,
         imageUrl: 'https://cdn.example.com/sweet-crumbs/products/croissant.png',
         preparationTimeMinutes: 8,
+        trackInventory: false,
+        stockQuantity: 0,
+        lowStockThreshold: 0,
     }));
     await variantRepository.save([
         variantRepository.create({
             productId: chocolateCake.id,
             name: '6 inch',
             price: 38,
+            compareAtPrice: 42,
+            costPrice: 21,
             sku: 'CAKE-CHOC-6',
             isDefault: true,
+            isAvailable: true,
+            trackInventory: true,
             stockQuantity: 15,
+            lowStockThreshold: 3,
         }),
         variantRepository.create({
             productId: chocolateCake.id,
             name: '8 inch',
             price: 52,
+            compareAtPrice: 58,
+            costPrice: 29,
             sku: 'CAKE-CHOC-8',
             isDefault: false,
+            isAvailable: true,
+            trackInventory: true,
             stockQuantity: 10,
+            lowStockThreshold: 2,
         }),
         variantRepository.create({
             productId: croissant.id,
             name: 'Single',
             price: 4.5,
+            compareAtPrice: null,
+            costPrice: 1.8,
             sku: 'PASTRY-CROISSANT-S',
             isDefault: true,
+            isAvailable: true,
+            trackInventory: true,
             stockQuantity: 80,
+            lowStockThreshold: 12,
         }),
         variantRepository.create({
             productId: croissant.id,
             name: 'Box of 6',
             price: 24,
+            compareAtPrice: 27,
+            costPrice: 10.5,
             sku: 'PASTRY-CROISSANT-6',
             isDefault: false,
+            isAvailable: true,
+            trackInventory: true,
             stockQuantity: 20,
+            lowStockThreshold: 4,
         }),
     ]);
     console.log('Seed data created for Sweet Crumbs Bakery.');

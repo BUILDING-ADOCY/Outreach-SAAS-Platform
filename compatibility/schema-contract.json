@@ -1,0 +1,6681 @@
+{
+  "contractVersion": 1,
+  "generatedFrom": "typeorm-entity-metadata",
+  "latestMigration": "1716000000000-OperationalFoundations.ts",
+  "tables": [
+    {
+      "table": "audit_logs",
+      "entity": "AuditLog",
+      "domain": "platform",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId",
+        "description": "Bakery-owned table. Read models must filter by bakeryId."
+      },
+      "columns": [
+        {
+          "name": "action",
+          "property": "action",
+          "type": "varchar",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "120",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "actorEmail",
+          "property": "actorEmail",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "160",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "actorIdentityUserId",
+          "property": "actorIdentityUserId",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "64",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "afterSnapshot",
+          "property": "afterSnapshot",
+          "type": "jsonb",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "bakeryId",
+          "property": "bakeryId",
+          "type": "uuid",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "beforeSnapshot",
+          "property": "beforeSnapshot",
+          "type": "jsonb",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "correlationId",
+          "property": "correlationId",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "120",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "entityId",
+          "property": "entityId",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "120",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "entityType",
+          "property": "entityType",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "120",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "ipAddress",
+          "property": "ipAddress",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "64",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "metadata",
+          "property": "metadata",
+          "type": "jsonb",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "userAgent",
+          "property": "userAgent",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "255",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [],
+      "indices": [
+        {
+          "name": "IDX_25eac74c764366df85314a08e6",
+          "columns": [
+            "correlationId"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "IDX_66c637d27c001564f633dfc468",
+          "columns": [
+            "bakeryId",
+            "createdAt"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "IDX_af998e5aa40edf21f06c5e834f",
+          "columns": [
+            "actorIdentityUserId",
+            "createdAt"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "bakeries",
+      "entity": "Bakery",
+      "domain": "bakery",
+      "tenantBoundary": {
+        "type": "tenant_root",
+        "column": "id",
+        "description": "Tenant root table. DB views join child bakery-scoped tables back to bakeries.id."
+      },
+      "columns": [
+        {
+          "name": "acceptedTermsAt",
+          "property": "acceptedTermsAt",
+          "type": "timestamptz",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "address",
+          "property": "address",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "255",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "bannerUrl",
+          "property": "bannerUrl",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "500",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "city",
+          "property": "city",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "100",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "country",
+          "property": "country",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "100",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "deletedAt",
+          "property": "deletedAt",
+          "type": "timestamp",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "email",
+          "property": "email",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "160",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "identityOrganizationId",
+          "property": "identityOrganizationId",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "64",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "isActive",
+          "property": "isActive",
+          "type": "Boolean",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "true",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "isPublished",
+          "property": "isPublished",
+          "type": "Boolean",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "false",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "logoUrl",
+          "property": "logoUrl",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "500",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "name",
+          "property": "name",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "150",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "phone",
+          "property": "phone",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "32",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "postalCode",
+          "property": "postalCode",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "20",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "slug",
+          "property": "slug",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "160",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "state",
+          "property": "state",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "100",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [],
+      "indices": [
+        {
+          "name": "IDX_082bb2e6b7d4000f625776bd2b",
+          "columns": [
+            "slug"
+          ],
+          "unique": true,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": [
+        {
+          "name": "UQ_f56f5cc1c486b222556961c800a",
+          "columns": [
+            "identityOrganizationId"
+          ]
+        }
+      ]
+    },
+    {
+      "table": "bakery_identity_members",
+      "entity": "BakeryIdentityMember",
+      "domain": "bakery",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId",
+        "description": "Bakery-owned table. Read models must filter by bakeryId."
+      },
+      "columns": [
+        {
+          "name": "bakeryId",
+          "property": "bakeryId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "email",
+          "property": "email",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "160",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "identityOrganizationId",
+          "property": "identityOrganizationId",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "64",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "identityUserId",
+          "property": "identityUserId",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "64",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "invitedByIdentityUserId",
+          "property": "invitedByIdentityUserId",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "64",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "lastSyncedAt",
+          "property": "lastSyncedAt",
+          "type": "timestamptz",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "role",
+          "property": "role",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "64",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_36c673c0880077984a45f456a5f",
+          "columns": [
+            "bakeryId"
+          ],
+          "referencedTable": "bakeries",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [
+        {
+          "name": "IDX_a92e7c6decf3442820e64a4f86",
+          "columns": [
+            "bakeryId",
+            "identityUserId"
+          ],
+          "unique": true,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "bakery_settings",
+      "entity": "BakerySettings",
+      "domain": "bakery",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId",
+        "description": "Single bakery-owned settings row. Read models must filter by bakeryId."
+      },
+      "columns": [
+        {
+          "name": "allowCashOnDelivery",
+          "property": "allowCashOnDelivery",
+          "type": "Boolean",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "true",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "allowOnlineOrders",
+          "property": "allowOnlineOrders",
+          "type": "Boolean",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "true",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "bakeryId",
+          "property": "bakeryId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "currency",
+          "property": "currency",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "USD",
+          "length": "3",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "defaultPaymentProvider",
+          "property": "defaultPaymentProvider",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "STRIPE",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "CASH",
+            "RAZORPAY",
+            "SQUARE",
+            "STRIPE"
+          ]
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "orderPrefix",
+          "property": "orderPrefix",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "ORD",
+          "length": "10",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "paymentAccountConfiguredAt",
+          "property": "paymentAccountConfiguredAt",
+          "type": "timestamptz",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "taxRate",
+          "property": "taxRate",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": 5,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "timezone",
+          "property": "timezone",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "UTC",
+          "length": "64",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_b9b31e33a262ec4f94315675f1d",
+          "columns": [
+            "bakeryId"
+          ],
+          "referencedTable": "bakeries",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [
+        {
+          "name": "IDX_b9b31e33a262ec4f94315675f1",
+          "columns": [
+            "bakeryId"
+          ],
+          "unique": true,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": [
+        {
+          "name": "REL_b9b31e33a262ec4f94315675f1",
+          "columns": [
+            "bakeryId"
+          ]
+        }
+      ]
+    },
+    {
+      "table": "cart_items",
+      "entity": "CartItem",
+      "domain": "checkout",
+      "tenantBoundary": {
+        "type": "global",
+        "column": null,
+        "description": "Global or indirectly scoped table. Validate joins before exposing it in DB views."
+      },
+      "columns": [
+        {
+          "name": "cartId",
+          "property": "cartId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "lineTotal",
+          "property": "lineTotal",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "productId",
+          "property": "productId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "productNameSnapshot",
+          "property": "productNameSnapshot",
+          "type": "varchar",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "160",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "productVariantId",
+          "property": "productVariantId",
+          "type": "uuid",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "quantity",
+          "property": "quantity",
+          "type": "int",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "unitPrice",
+          "property": "unitPrice",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "variantNameSnapshot",
+          "property": "variantNameSnapshot",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "160",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_edd714311619a5ad09525045838",
+          "columns": [
+            "cartId"
+          ],
+          "referencedTable": "carts",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "carts",
+      "entity": "Cart",
+      "domain": "platform",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId",
+        "description": "Bakery-owned table. Read models must filter by bakeryId."
+      },
+      "columns": [
+        {
+          "name": "bakeryId",
+          "property": "bakeryId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "cartToken",
+          "property": "cartToken",
+          "type": "varchar",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "64",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "currency",
+          "property": "currency",
+          "type": "varchar",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "USD",
+          "length": "3",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "customerId",
+          "property": "customerId",
+          "type": "uuid",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "deletedAt",
+          "property": "deletedAt",
+          "type": "timestamp",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "deliveryFee",
+          "property": "deliveryFee",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "discountAmount",
+          "property": "discountAmount",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "expiresAt",
+          "property": "expiresAt",
+          "type": "timestamptz",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "locationId",
+          "property": "locationId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "status",
+          "property": "status",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "ACTIVE",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "ABANDONED",
+            "ACTIVE",
+            "CONVERTED"
+          ]
+        },
+        {
+          "name": "subtotal",
+          "property": "subtotal",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "taxAmount",
+          "property": "taxAmount",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "totalAmount",
+          "property": "totalAmount",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_06b5fb442c5c31df4630878a508",
+          "columns": [
+            "bakeryId"
+          ],
+          "referencedTable": "bakeries",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        },
+        {
+          "name": "FK_0db8b5d06d4abe314b1cdef931d",
+          "columns": [
+            "locationId"
+          ],
+          "referencedTable": "locations",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "NO ACTION"
+        },
+        {
+          "name": "FK_a4393093f31aabad6de1f54b0e9",
+          "columns": [
+            "customerId"
+          ],
+          "referencedTable": "customers",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "SET NULL",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [
+        {
+          "name": "IDX_8adf0ca79b8bc62850053289b7",
+          "columns": [
+            "bakeryId",
+            "cartToken"
+          ],
+          "unique": true,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "categories",
+      "entity": "Category",
+      "domain": "catalog",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId",
+        "description": "Categories are bakery-owned catalogue objects."
+      },
+      "columns": [
+        {
+          "name": "bakeryId",
+          "property": "bakeryId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "deletedAt",
+          "property": "deletedAt",
+          "type": "timestamp",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "description",
+          "property": "description",
+          "type": "text",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "isActive",
+          "property": "isActive",
+          "type": "Boolean",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "true",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "name",
+          "property": "name",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "120",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "sortOrder",
+          "property": "sortOrder",
+          "type": "int",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_278f88b35161652aca381ec562e",
+          "columns": [
+            "bakeryId"
+          ],
+          "referencedTable": "bakeries",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [
+        {
+          "name": "IDX_193370ab4593f18a8ce7cc67ff",
+          "columns": [
+            "bakeryId",
+            "name"
+          ],
+          "unique": true,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "checkout_sessions",
+      "entity": "CheckoutSession",
+      "domain": "checkout",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId",
+        "description": "Bakery-owned table. Read models must filter by bakeryId."
+      },
+      "columns": [
+        {
+          "name": "bakeryId",
+          "property": "bakeryId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "cartId",
+          "property": "cartId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "currency",
+          "property": "currency",
+          "type": "varchar",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "USD",
+          "length": "3",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "customerSnapshot",
+          "property": "customerSnapshot",
+          "type": "jsonb",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "deliveryFee",
+          "property": "deliveryFee",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "deliveryType",
+          "property": "deliveryType",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "24",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "discountAmount",
+          "property": "discountAmount",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "expiresAt",
+          "property": "expiresAt",
+          "type": "timestamptz",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "notes",
+          "property": "notes",
+          "type": "text",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "orderId",
+          "property": "orderId",
+          "type": "uuid",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "status",
+          "property": "status",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "PENDING",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "COMPLETED",
+            "EXPIRED",
+            "PENDING"
+          ]
+        },
+        {
+          "name": "subtotal",
+          "property": "subtotal",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "taxAmount",
+          "property": "taxAmount",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "totalAmount",
+          "property": "totalAmount",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_bf715a13a9e679c678d82ab75e5",
+          "columns": [
+            "bakeryId"
+          ],
+          "referencedTable": "bakeries",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        },
+        {
+          "name": "FK_cb11c8e8c169d2c13e91ec7a637",
+          "columns": [
+            "cartId"
+          ],
+          "referencedTable": "carts",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [
+        {
+          "name": "IDX_20c8e47b7dce602a837283a8b8",
+          "columns": [
+            "bakeryId",
+            "cartId"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "customers",
+      "entity": "Customer",
+      "domain": "customer",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId",
+        "description": "Customers are bakery-owned CRM records."
+      },
+      "columns": [
+        {
+          "name": "addressLine1",
+          "property": "addressLine1",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "255",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "addressLine2",
+          "property": "addressLine2",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "255",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "bakeryId",
+          "property": "bakeryId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "city",
+          "property": "city",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "100",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "country",
+          "property": "country",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "100",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "deletedAt",
+          "property": "deletedAt",
+          "type": "timestamp",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "email",
+          "property": "email",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "160",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "name",
+          "property": "name",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "150",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "notes",
+          "property": "notes",
+          "type": "text",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "phone",
+          "property": "phone",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "32",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "postalCode",
+          "property": "postalCode",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "20",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "state",
+          "property": "state",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "100",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_647e25fb83582b962e477d51307",
+          "columns": [
+            "bakeryId"
+          ],
+          "referencedTable": "bakeries",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [
+        {
+          "name": "IDX_064fbe456889337b35e1c8b5c2",
+          "columns": [
+            "bakeryId",
+            "email"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "IDX_fb181f41a4570f0d127bce6d8d",
+          "columns": [
+            "bakeryId",
+            "phone"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "domain_events",
+      "entity": "DomainEvent",
+      "domain": "platform",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId",
+        "description": "Bakery-owned table. Read models must filter by bakeryId."
+      },
+      "columns": [
+        {
+          "name": "attempts",
+          "property": "attempts",
+          "type": "int",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "bakeryId",
+          "property": "bakeryId",
+          "type": "uuid",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "eventName",
+          "property": "eventName",
+          "type": "varchar",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "160",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "lastError",
+          "property": "lastError",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "255",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "payload",
+          "property": "payload",
+          "type": "jsonb",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "publishedAt",
+          "property": "publishedAt",
+          "type": "timestamptz",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "status",
+          "property": "status",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "PENDING",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "FAILED",
+            "PENDING",
+            "PUBLISHED"
+          ]
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [],
+      "indices": [
+        {
+          "name": "IDX_62ba39829ff559b5afadf88038",
+          "columns": [
+            "createdAt",
+            "status"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "external_mappings",
+      "entity": "ExternalMapping",
+      "domain": "pos",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId",
+        "description": "External mappings bridge BakeStack entities to connector-specific IDs and are bakery-owned."
+      },
+      "columns": [
+        {
+          "name": "bakeryId",
+          "property": "bakeryId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "connectionId",
+          "property": "connectionId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "entityId",
+          "property": "entityId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "entityType",
+          "property": "entityType",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "CUSTOMER",
+            "INVENTORY_ITEM",
+            "LOCATION",
+            "ORDER",
+            "PRODUCT",
+            "PRODUCT_VARIANT"
+          ]
+        },
+        {
+          "name": "externalId",
+          "property": "externalId",
+          "type": "varchar",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "160",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "metadata",
+          "property": "metadata",
+          "type": "jsonb",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_921ed3357f96b05c920e3995e15",
+          "columns": [
+            "connectionId"
+          ],
+          "referencedTable": "pos_connections",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        },
+        {
+          "name": "FK_ecd7fb2bed8c04b607b2e656f53",
+          "columns": [
+            "bakeryId"
+          ],
+          "referencedTable": "bakeries",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [
+        {
+          "name": "IDX_d795f5b92b526812edf9736830",
+          "columns": [
+            "bakeryId",
+            "connectionId",
+            "externalId"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "IDX_dcf66b645d9b3c2798ec26e376",
+          "columns": [
+            "bakeryId",
+            "connectionId",
+            "entityId",
+            "entityType"
+          ],
+          "unique": true,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "idempotency_keys",
+      "entity": "IdempotencyKeyRecord",
+      "domain": "platform",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId",
+        "description": "Bakery-owned table. Read models must filter by bakeryId."
+      },
+      "columns": [
+        {
+          "name": "actorIdentityUserId",
+          "property": "actorIdentityUserId",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "64",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "bakeryId",
+          "property": "bakeryId",
+          "type": "uuid",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "completedAt",
+          "property": "completedAt",
+          "type": "timestamptz",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "errorBody",
+          "property": "errorBody",
+          "type": "jsonb",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "expiresAt",
+          "property": "expiresAt",
+          "type": "timestamptz",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "idempotencyKey",
+          "property": "idempotencyKey",
+          "type": "varchar",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "120",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "requestHash",
+          "property": "requestHash",
+          "type": "varchar",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "128",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "requestMethod",
+          "property": "requestMethod",
+          "type": "varchar",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "10",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "requestPath",
+          "property": "requestPath",
+          "type": "varchar",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "255",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "responseBody",
+          "property": "responseBody",
+          "type": "jsonb",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "responseStatusCode",
+          "property": "responseStatusCode",
+          "type": "int",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "scope",
+          "property": "scope",
+          "type": "varchar",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "120",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "status",
+          "property": "status",
+          "type": "varchar",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "16",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [],
+      "indices": [
+        {
+          "name": "IDX_69cdd42dc83e6208402de6acef",
+          "columns": [
+            "expiresAt"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "IDX_b1d960d591b1d04ebf76c506f7",
+          "columns": [
+            "idempotencyKey",
+            "scope"
+          ],
+          "unique": true,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "inventory_movements",
+      "entity": "InventoryMovement",
+      "domain": "inventory",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId",
+        "description": "Immutable inventory ledger rows are bakery-owned and optionally location-scoped."
+      },
+      "columns": [
+        {
+          "name": "bakeryId",
+          "property": "bakeryId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "locationId",
+          "property": "locationId",
+          "type": "uuid",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "metadata",
+          "property": "metadata",
+          "type": "jsonb",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "performedBy",
+          "property": "performedBy",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "64",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "productId",
+          "property": "productId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "productVariantId",
+          "property": "productVariantId",
+          "type": "uuid",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "quantityAfter",
+          "property": "quantityAfter",
+          "type": "int",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "quantityBefore",
+          "property": "quantityBefore",
+          "type": "int",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "quantityChange",
+          "property": "quantityChange",
+          "type": "int",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "reason",
+          "property": "reason",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "255",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "reference",
+          "property": "reference",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "120",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "type",
+          "property": "type",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "INITIAL_STOCK",
+            "MANUAL_ADJUSTMENT",
+            "ORDER_CANCELLATION",
+            "RESTOCK",
+            "RETURN",
+            "SALE",
+            "WASTE"
+          ]
+        },
+        {
+          "name": "unitCost",
+          "property": "unitCost",
+          "type": "decimal",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_05715a7ea47e49653f164c0dd8c",
+          "columns": [
+            "productId"
+          ],
+          "referencedTable": "products",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        },
+        {
+          "name": "FK_5c740da110af2e5dbf8b57c507d",
+          "columns": [
+            "productVariantId"
+          ],
+          "referencedTable": "product_variants",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "SET NULL",
+          "onUpdate": "NO ACTION"
+        },
+        {
+          "name": "FK_82d343f12130df1fd53ff0866ca",
+          "columns": [
+            "locationId"
+          ],
+          "referencedTable": "locations",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "SET NULL",
+          "onUpdate": "NO ACTION"
+        },
+        {
+          "name": "FK_923726e60385c6cc406a772a5cb",
+          "columns": [
+            "bakeryId"
+          ],
+          "referencedTable": "bakeries",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [
+        {
+          "name": "IDX_035820cf774b2225dc5344b4b5",
+          "columns": [
+            "createdAt",
+            "locationId"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "IDX_07002b02c5e9e36f7f85a9a033",
+          "columns": [
+            "bakeryId",
+            "createdAt",
+            "productVariantId"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "IDX_5c86f39e5e0b7e9cbd88d8ebc7",
+          "columns": [
+            "bakeryId",
+            "createdAt",
+            "productId"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "inventory_stocks",
+      "entity": "InventoryStock",
+      "domain": "inventory",
+      "tenantBoundary": {
+        "type": "derived",
+        "column": "locationId",
+        "description": "Per-location stock projections inherit tenant scope through locations.locationId -> locations.bakeryId."
+      },
+      "columns": [
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "locationId",
+          "property": "locationId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "lowStockThreshold",
+          "property": "lowStockThreshold",
+          "type": "int",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "productId",
+          "property": "productId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "productVariantId",
+          "property": "productVariantId",
+          "type": "uuid",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "stockQuantity",
+          "property": "stockQuantity",
+          "type": "int",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "trackInventory",
+          "property": "trackInventory",
+          "type": "Boolean",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "true",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_630641f6090329b0f4ef3abd4cc",
+          "columns": [
+            "productVariantId"
+          ],
+          "referencedTable": "product_variants",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "SET NULL",
+          "onUpdate": "NO ACTION"
+        },
+        {
+          "name": "FK_67f4da5aa0a0410855321aebd23",
+          "columns": [
+            "locationId"
+          ],
+          "referencedTable": "locations",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        },
+        {
+          "name": "FK_f7d658c94780e9bf3b67fa85f5b",
+          "columns": [
+            "productId"
+          ],
+          "referencedTable": "products",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [
+        {
+          "name": "IDX_115850c161e0bfe75e712794b8",
+          "columns": [
+            "locationId",
+            "productVariantId"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "IDX_827e19853fc43f4c49c731aaef",
+          "columns": [
+            "locationId",
+            "productId"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "locations",
+      "entity": "Location",
+      "domain": "location",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId",
+        "description": "Physical locations are bakery-owned. Storefront views must apply bakeryId and location activity filters."
+      },
+      "columns": [
+        {
+          "name": "addressLine1",
+          "property": "addressLine1",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "255",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "addressLine2",
+          "property": "addressLine2",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "255",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "bakeryId",
+          "property": "bakeryId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "city",
+          "property": "city",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "120",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "country",
+          "property": "country",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "120",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "deletedAt",
+          "property": "deletedAt",
+          "type": "timestamp",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "isActive",
+          "property": "isActive",
+          "type": "Boolean",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "true",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "isDefault",
+          "property": "isDefault",
+          "type": "Boolean",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "false",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "name",
+          "property": "name",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "160",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "phone",
+          "property": "phone",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "32",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "postalCode",
+          "property": "postalCode",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "20",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "slug",
+          "property": "slug",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "180",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "state",
+          "property": "state",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "120",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "timezone",
+          "property": "timezone",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "64",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_4ffa468577c09fb23c20df37f49",
+          "columns": [
+            "bakeryId"
+          ],
+          "referencedTable": "bakeries",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [
+        {
+          "name": "IDX_838d0e40e4078b5d1632b0ac31",
+          "columns": [
+            "bakeryId",
+            "slug"
+          ],
+          "unique": true,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "media",
+      "entity": "Media",
+      "domain": "platform",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId",
+        "description": "Bakery-owned table. Read models must filter by bakeryId."
+      },
+      "columns": [
+        {
+          "name": "altText",
+          "property": "altText",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "255",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "bakeryId",
+          "property": "bakeryId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "deletedAt",
+          "property": "deletedAt",
+          "type": "timestamp",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "fileName",
+          "property": "fileName",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "255",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "mimeType",
+          "property": "mimeType",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "100",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "originalName",
+          "property": "originalName",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "255",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "size",
+          "property": "size",
+          "type": "int",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "uploadedBy",
+          "property": "uploadedBy",
+          "type": "varchar",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "64",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "url",
+          "property": "url",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "500",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_dd2236ea2626c30c01307b19802",
+          "columns": [
+            "bakeryId"
+          ],
+          "referencedTable": "bakeries",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "order_events",
+      "entity": "OrderEvent",
+      "domain": "order",
+      "tenantBoundary": {
+        "type": "derived",
+        "column": "orderId",
+        "description": "Order event timelines inherit tenant scope from orders.orderId -> orders.bakeryId."
+      },
+      "columns": [
+        {
+          "name": "actorIdentityUserId",
+          "property": "actorIdentityUserId",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "120",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "correlationId",
+          "property": "correlationId",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "120",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "metadata",
+          "property": "metadata",
+          "type": "jsonb",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "orderId",
+          "property": "orderId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "type",
+          "property": "type",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "CANCELLED",
+            "CREATED",
+            "PAYMENT_VERIFIED",
+            "REFUNDED",
+            "STATUS_UPDATED"
+          ]
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_74f8a596c01980f8e99f503c27b",
+          "columns": [
+            "orderId"
+          ],
+          "referencedTable": "orders",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [
+        {
+          "name": "IDX_307480e6e5448fcce63c68d1a6",
+          "columns": [
+            "createdAt",
+            "orderId"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "order_items",
+      "entity": "OrderItem",
+      "domain": "order",
+      "tenantBoundary": {
+        "type": "derived",
+        "column": "orderId",
+        "description": "Order items inherit tenant scope from orders.orderId -> orders.bakeryId."
+      },
+      "columns": [
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "lineTotal",
+          "property": "lineTotal",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "orderId",
+          "property": "orderId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "productId",
+          "property": "productId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "productNameSnapshot",
+          "property": "productNameSnapshot",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "150",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "productVariantId",
+          "property": "productVariantId",
+          "type": "uuid",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "quantity",
+          "property": "quantity",
+          "type": "int",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "unitPrice",
+          "property": "unitPrice",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "variantNameSnapshot",
+          "property": "variantNameSnapshot",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "120",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_9cf6578d9f8c7f43cc96c7af6d8",
+          "columns": [
+            "productVariantId"
+          ],
+          "referencedTable": "product_variants",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "SET NULL",
+          "onUpdate": "NO ACTION"
+        },
+        {
+          "name": "FK_cdb99c05982d5191ac8465ac010",
+          "columns": [
+            "productId"
+          ],
+          "referencedTable": "products",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "NO ACTION"
+        },
+        {
+          "name": "FK_f1d359a55923bb45b057fbdab0d",
+          "columns": [
+            "orderId"
+          ],
+          "referencedTable": "orders",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "orders",
+      "entity": "Order",
+      "domain": "order",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId",
+        "description": "Orders are bakery-owned transactional records and the basis for storefront analytics views."
+      },
+      "columns": [
+        {
+          "name": "bakeryId",
+          "property": "bakeryId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "customerId",
+          "property": "customerId",
+          "type": "uuid",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "deletedAt",
+          "property": "deletedAt",
+          "type": "timestamp",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "deliveryFee",
+          "property": "deliveryFee",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "deliveryType",
+          "property": "deliveryType",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "DELIVERY",
+            "DINE_IN",
+            "PICKUP"
+          ]
+        },
+        {
+          "name": "discountAmount",
+          "property": "discountAmount",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "locationId",
+          "property": "locationId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "notes",
+          "property": "notes",
+          "type": "text",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "orderNumber",
+          "property": "orderNumber",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "40",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "paymentStatus",
+          "property": "paymentStatus",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "PENDING",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "AUTHORIZED",
+            "CANCELLED",
+            "FAILED",
+            "PAID",
+            "PENDING",
+            "REFUNDED"
+          ]
+        },
+        {
+          "name": "placedAt",
+          "property": "placedAt",
+          "type": "timestamptz",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "CURRENT_TIMESTAMP",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "status",
+          "property": "status",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "PENDING",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "CANCELLED",
+            "COMPLETED",
+            "CONFIRMED",
+            "OUT_FOR_DELIVERY",
+            "PENDING",
+            "PREPARING",
+            "READY"
+          ]
+        },
+        {
+          "name": "subtotal",
+          "property": "subtotal",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "taxAmount",
+          "property": "taxAmount",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "totalAmount",
+          "property": "totalAmount",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_36f52e73f744f8cb770373c898e",
+          "columns": [
+            "locationId"
+          ],
+          "referencedTable": "locations",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "NO ACTION"
+        },
+        {
+          "name": "FK_78c77ce771ccfdcc108a89ff1cc",
+          "columns": [
+            "bakeryId"
+          ],
+          "referencedTable": "bakeries",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        },
+        {
+          "name": "FK_e5de51ca888d8b1f5ac25799dd1",
+          "columns": [
+            "customerId"
+          ],
+          "referencedTable": "customers",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "SET NULL",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [
+        {
+          "name": "IDX_da52cc28856f4953df35740d13",
+          "columns": [
+            "bakeryId",
+            "orderNumber"
+          ],
+          "unique": true,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "outreach_lead_activities",
+      "entity": "LeadActivity",
+      "domain": "platform",
+      "tenantBoundary": {
+        "type": "global",
+        "column": null,
+        "description": "Global or indirectly scoped table. Validate joins before exposing it in DB views."
+      },
+      "columns": [
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdByName",
+          "property": "createdByName",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "120",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdByUserId",
+          "property": "createdByUserId",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "64",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "deletedAt",
+          "property": "deletedAt",
+          "type": "timestamp",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "details",
+          "property": "details",
+          "type": "text",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "leadId",
+          "property": "leadId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "occurredAt",
+          "property": "occurredAt",
+          "type": "timestamptz",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "CURRENT_TIMESTAMP",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "summary",
+          "property": "summary",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "180",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "type",
+          "property": "type",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "CALL",
+            "EMAIL",
+            "FOLLOW_UP",
+            "MEETING",
+            "NOTE",
+            "PROPOSAL_SENT",
+            "WHATSAPP"
+          ]
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_7543fcba0241e093a5f87e17d1d",
+          "columns": [
+            "leadId"
+          ],
+          "referencedTable": "outreach_leads",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "outreach_lead_proposals",
+      "entity": "LeadProposal",
+      "domain": "platform",
+      "tenantBoundary": {
+        "type": "global",
+        "column": null,
+        "description": "Global or indirectly scoped table. Validate joins before exposing it in DB views."
+      },
+      "columns": [
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "deletedAt",
+          "property": "deletedAt",
+          "type": "timestamp",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "leadId",
+          "property": "leadId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "packageTier",
+          "property": "packageTier",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "GROWTH",
+            "PREMIUM",
+            "STARTER"
+          ]
+        },
+        {
+          "name": "price",
+          "property": "price",
+          "type": "decimal",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "respondedAt",
+          "property": "respondedAt",
+          "type": "timestamptz",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "sentAt",
+          "property": "sentAt",
+          "type": "timestamptz",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "status",
+          "property": "status",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "DRAFT",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "ACCEPTED",
+            "DRAFT",
+            "REJECTED",
+            "SENT"
+          ]
+        },
+        {
+          "name": "summary",
+          "property": "summary",
+          "type": "text",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_b567d7aecfda77858742b5afb4d",
+          "columns": [
+            "leadId"
+          ],
+          "referencedTable": "outreach_leads",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "outreach_leads",
+      "entity": "Lead",
+      "domain": "platform",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId",
+        "description": "Bakery-owned table. Read models must filter by bakeryId."
+      },
+      "columns": [
+        {
+          "name": "assignedRep",
+          "property": "assignedRep",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "120",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "bakeryId",
+          "property": "bakeryId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "bakeryName",
+          "property": "bakeryName",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "160",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "city",
+          "property": "city",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "100",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "contactName",
+          "property": "contactName",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "120",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "country",
+          "property": "country",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "100",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "deletedAt",
+          "property": "deletedAt",
+          "type": "timestamp",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "digitalStatus",
+          "property": "digitalStatus",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "NO_WEBSITE",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "BASIC_SITE",
+            "DIRECTORY_ONLY",
+            "MODERN_SITE",
+            "NO_WEBSITE",
+            "OUTDATED_SITE",
+            "SOCIAL_ONLY"
+          ]
+        },
+        {
+          "name": "email",
+          "property": "email",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "160",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "lastActivityAt",
+          "property": "lastActivityAt",
+          "type": "timestamptz",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "lastContactedAt",
+          "property": "lastContactedAt",
+          "type": "timestamptz",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "nextFollowUpAt",
+          "property": "nextFollowUpAt",
+          "type": "timestamptz",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "opportunityScore",
+          "property": "opportunityScore",
+          "type": "int",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "phone",
+          "property": "phone",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "32",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "priority",
+          "property": "priority",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "MEDIUM",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "HIGH",
+            "LOW",
+            "MEDIUM",
+            "URGENT"
+          ]
+        },
+        {
+          "name": "proposalStatus",
+          "property": "proposalStatus",
+          "type": "enum",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "ACCEPTED",
+            "DRAFT",
+            "REJECTED",
+            "SENT"
+          ]
+        },
+        {
+          "name": "socialLinks",
+          "property": "socialLinks",
+          "type": "jsonb",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "source",
+          "property": "source",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "MANUAL",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "DIRECTORY",
+            "GOOGLE_MAPS",
+            "INSTAGRAM",
+            "MANUAL",
+            "OTHER",
+            "REFERRAL",
+            "WALK_IN"
+          ]
+        },
+        {
+          "name": "state",
+          "property": "state",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "100",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "status",
+          "property": "status",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "NEW",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "CONTACTED",
+            "LOST",
+            "NEGOTIATION",
+            "NEW",
+            "PROPOSAL_SENT",
+            "QUALIFIED",
+            "REPLIED",
+            "RESEARCHING",
+            "WON"
+          ]
+        },
+        {
+          "name": "tags",
+          "property": "tags",
+          "type": "simple-array",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "websiteAuditSummary",
+          "property": "websiteAuditSummary",
+          "type": "text",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "websiteUrl",
+          "property": "websiteUrl",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "255",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_d2f8072157c712f0c25ed734477",
+          "columns": [
+            "bakeryId"
+          ],
+          "referencedTable": "bakeries",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [
+        {
+          "name": "IDX_1fdc246f3d9495d3c7328536f6",
+          "columns": [
+            "bakeryId",
+            "priority"
+          ],
+          "unique": false,
+          "where": null
+        },
+        {
+          "name": "IDX_ddf654aa7ff76581c75876481b",
+          "columns": [
+            "bakeryId",
+            "status"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "payment_webhook_events",
+      "entity": "PaymentWebhookEvent",
+      "domain": "payment",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId",
+        "description": "Webhook audit rows are bakery-owned when linked to a payment flow."
+      },
+      "columns": [
+        {
+          "name": "bakeryId",
+          "property": "bakeryId",
+          "type": "uuid",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "correlationId",
+          "property": "correlationId",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "120",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "errorMessage",
+          "property": "errorMessage",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "255",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "eventType",
+          "property": "eventType",
+          "type": "varchar",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "160",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "externalEventId",
+          "property": "externalEventId",
+          "type": "varchar",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "128",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "payload",
+          "property": "payload",
+          "type": "jsonb",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "paymentId",
+          "property": "paymentId",
+          "type": "uuid",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "processedAt",
+          "property": "processedAt",
+          "type": "timestamptz",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "processingStatus",
+          "property": "processingStatus",
+          "type": "varchar",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "16",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "provider",
+          "property": "provider",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "CASH",
+            "RAZORPAY",
+            "SQUARE",
+            "STRIPE"
+          ]
+        },
+        {
+          "name": "signatureVerified",
+          "property": "signatureVerified",
+          "type": "Boolean",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "false",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [],
+      "indices": [
+        {
+          "name": "IDX_0d71a7851f8ca0e9225a6b1e97",
+          "columns": [
+            "externalEventId",
+            "provider"
+          ],
+          "unique": true,
+          "where": null
+        },
+        {
+          "name": "IDX_6a9302d1dd4950a0dd9ffcc442",
+          "columns": [
+            "createdAt",
+            "processingStatus"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "payments",
+      "entity": "Payment",
+      "domain": "payment",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId",
+        "description": "Payments are bakery-owned settlement records. Read models must not cross bakery boundaries."
+      },
+      "columns": [
+        {
+          "name": "amount",
+          "property": "amount",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "bakeryId",
+          "property": "bakeryId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "currency",
+          "property": "currency",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "3",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "deletedAt",
+          "property": "deletedAt",
+          "type": "timestamp",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "metadata",
+          "property": "metadata",
+          "type": "jsonb",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "orderId",
+          "property": "orderId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "paidAt",
+          "property": "paidAt",
+          "type": "timestamptz",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "provider",
+          "property": "provider",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "CASH",
+            "RAZORPAY",
+            "SQUARE",
+            "STRIPE"
+          ]
+        },
+        {
+          "name": "providerPaymentId",
+          "property": "providerPaymentId",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "128",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "status",
+          "property": "status",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "PENDING",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "AUTHORIZED",
+            "CANCELLED",
+            "FAILED",
+            "PAID",
+            "PENDING",
+            "REFUNDED"
+          ]
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_01c2a2ded5bebb6ae65b4c2ef56",
+          "columns": [
+            "bakeryId"
+          ],
+          "referencedTable": "bakeries",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        },
+        {
+          "name": "FK_af929a5f2a400fdb6913b4967e1",
+          "columns": [
+            "orderId"
+          ],
+          "referencedTable": "orders",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "pos_connections",
+      "entity": "PosConnection",
+      "domain": "pos",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId",
+        "description": "POS connectors are bakery-owned integration definitions."
+      },
+      "columns": [
+        {
+          "name": "bakeryId",
+          "property": "bakeryId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "credentials",
+          "property": "credentials",
+          "type": "jsonb",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "displayName",
+          "property": "displayName",
+          "type": "varchar",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "160",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "lastSyncedAt",
+          "property": "lastSyncedAt",
+          "type": "timestamptz",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "provider",
+          "property": "provider",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "CLOVER",
+            "GENERIC",
+            "SQUARE",
+            "TOAST"
+          ]
+        },
+        {
+          "name": "scopes",
+          "property": "scopes",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "255",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "status",
+          "property": "status",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "ACTIVE",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "ACTIVE",
+            "DISABLED",
+            "ERROR"
+          ]
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_1adaa7e77a499475920a9af7d94",
+          "columns": [
+            "bakeryId"
+          ],
+          "referencedTable": "bakeries",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [
+        {
+          "name": "IDX_1294480ee30dedbb306b16ac58",
+          "columns": [
+            "bakeryId",
+            "provider"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "product_location_availability",
+      "entity": "ProductLocationAvailability",
+      "domain": "catalog",
+      "tenantBoundary": {
+        "type": "derived",
+        "column": "locationId",
+        "description": "Availability overrides inherit tenant scope through locations.locationId -> locations.bakeryId."
+      },
+      "columns": [
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "isAvailable",
+          "property": "isAvailable",
+          "type": "Boolean",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "true",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "isPublished",
+          "property": "isPublished",
+          "type": "Boolean",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "true",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "locationId",
+          "property": "locationId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "productId",
+          "property": "productId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_d19435338ca99b64b0629aadb3e",
+          "columns": [
+            "productId"
+          ],
+          "referencedTable": "products",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        },
+        {
+          "name": "FK_de46d2a7ac8ddad2809251eac64",
+          "columns": [
+            "locationId"
+          ],
+          "referencedTable": "locations",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [
+        {
+          "name": "IDX_c5a6bd3c29473c9538cb68dbf8",
+          "columns": [
+            "locationId",
+            "productId"
+          ],
+          "unique": true,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "product_variants",
+      "entity": "ProductVariant",
+      "domain": "catalog",
+      "tenantBoundary": {
+        "type": "derived",
+        "column": "productId",
+        "description": "Variants inherit tenant scope through products.productId -> products.bakeryId."
+      },
+      "columns": [
+        {
+          "name": "compareAtPrice",
+          "property": "compareAtPrice",
+          "type": "decimal",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "costPrice",
+          "property": "costPrice",
+          "type": "decimal",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "deletedAt",
+          "property": "deletedAt",
+          "type": "timestamp",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "isAvailable",
+          "property": "isAvailable",
+          "type": "Boolean",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "true",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "isDefault",
+          "property": "isDefault",
+          "type": "Boolean",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "false",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "lowStockThreshold",
+          "property": "lowStockThreshold",
+          "type": "int",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "name",
+          "property": "name",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "120",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "price",
+          "property": "price",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "productId",
+          "property": "productId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "sku",
+          "property": "sku",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "100",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "stockQuantity",
+          "property": "stockQuantity",
+          "type": "int",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "trackInventory",
+          "property": "trackInventory",
+          "type": "Boolean",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "true",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_f515690c571a03400a9876600b5",
+          "columns": [
+            "productId"
+          ],
+          "referencedTable": "products",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "products",
+      "entity": "Product",
+      "domain": "catalog",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId",
+        "description": "Products are bakery-owned and must be filtered by bakeryId before storefront publication logic is applied."
+      },
+      "columns": [
+        {
+          "name": "bakeryId",
+          "property": "bakeryId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "categoryId",
+          "property": "categoryId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "compareAtPrice",
+          "property": "compareAtPrice",
+          "type": "decimal",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "costPrice",
+          "property": "costPrice",
+          "type": "decimal",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "deletedAt",
+          "property": "deletedAt",
+          "type": "timestamp",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "description",
+          "property": "description",
+          "type": "text",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "imageUrl",
+          "property": "imageUrl",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "500",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "isAvailable",
+          "property": "isAvailable",
+          "type": "Boolean",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "true",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "isFeatured",
+          "property": "isFeatured",
+          "type": "Boolean",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "false",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "isPublished",
+          "property": "isPublished",
+          "type": "Boolean",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "true",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "lowStockThreshold",
+          "property": "lowStockThreshold",
+          "type": "int",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "name",
+          "property": "name",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "150",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "preparationTimeMinutes",
+          "property": "preparationTimeMinutes",
+          "type": "int",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "price",
+          "property": "price",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "sku",
+          "property": "sku",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "100",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "slug",
+          "property": "slug",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "180",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "stockQuantity",
+          "property": "stockQuantity",
+          "type": "int",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "trackInventory",
+          "property": "trackInventory",
+          "type": "Boolean",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "true",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_6ae53903d60509f06950b302edb",
+          "columns": [
+            "bakeryId"
+          ],
+          "referencedTable": "bakeries",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        },
+        {
+          "name": "FK_ff56834e735fa78a15d0cf21926",
+          "columns": [
+            "categoryId"
+          ],
+          "referencedTable": "categories",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [
+        {
+          "name": "IDX_a2da2950eedb7bc2d3f7e16be2",
+          "columns": [
+            "bakeryId",
+            "slug"
+          ],
+          "unique": true,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "refunds",
+      "entity": "Refund",
+      "domain": "payment",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId",
+        "description": "Refunds are bakery-owned financial adjustments linked to orders and payments."
+      },
+      "columns": [
+        {
+          "name": "amount",
+          "property": "amount",
+          "type": "decimal",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": 10,
+          "scale": 2,
+          "enumValues": []
+        },
+        {
+          "name": "bakeryId",
+          "property": "bakeryId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "currency",
+          "property": "currency",
+          "type": "String",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "3",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "metadata",
+          "property": "metadata",
+          "type": "jsonb",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "orderId",
+          "property": "orderId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "paymentId",
+          "property": "paymentId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "provider",
+          "property": "provider",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "CASH",
+            "RAZORPAY",
+            "SQUARE",
+            "STRIPE"
+          ]
+        },
+        {
+          "name": "providerRefundId",
+          "property": "providerRefundId",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "128",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "reason",
+          "property": "reason",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "255",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "refundedAt",
+          "property": "refundedAt",
+          "type": "timestamptz",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_31348e76eadefbd77e206a864f8",
+          "columns": [
+            "bakeryId"
+          ],
+          "referencedTable": "bakeries",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        },
+        {
+          "name": "FK_605cf4d367799f3e5cfb9f68229",
+          "columns": [
+            "orderId"
+          ],
+          "referencedTable": "orders",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        },
+        {
+          "name": "FK_a276dea330e561499e4a6e1b309",
+          "columns": [
+            "paymentId"
+          ],
+          "referencedTable": "payments",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "table": "sync_jobs",
+      "entity": "SyncJob",
+      "domain": "pos",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId",
+        "description": "POS sync jobs are bakery-owned operational records."
+      },
+      "columns": [
+        {
+          "name": "attempts",
+          "property": "attempts",
+          "type": "int",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "0",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "bakeryId",
+          "property": "bakeryId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "completedAt",
+          "property": "completedAt",
+          "type": "timestamptz",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "connectionId",
+          "property": "connectionId",
+          "type": "uuid",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "createdAt",
+          "property": "createdAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "id",
+          "property": "id",
+          "type": "uuid",
+          "nullable": false,
+          "primary": true,
+          "generated": true,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "jobType",
+          "property": "jobType",
+          "type": "varchar",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "120",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "lastError",
+          "property": "lastError",
+          "type": "varchar",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "255",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "payload",
+          "property": "payload",
+          "type": "jsonb",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "startedAt",
+          "property": "startedAt",
+          "type": "timestamptz",
+          "nullable": true,
+          "primary": false,
+          "generated": false,
+          "default": null,
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        },
+        {
+          "name": "status",
+          "property": "status",
+          "type": "enum",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "PENDING",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": [
+            "FAILED",
+            "PENDING",
+            "RUNNING",
+            "SUCCEEDED"
+          ]
+        },
+        {
+          "name": "updatedAt",
+          "property": "updatedAt",
+          "type": "timestamp",
+          "nullable": false,
+          "primary": false,
+          "generated": false,
+          "default": "now()",
+          "length": "",
+          "precision": null,
+          "scale": null,
+          "enumValues": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "FK_c3d2473ec1179160419bbe9b9ae",
+          "columns": [
+            "connectionId"
+          ],
+          "referencedTable": "pos_connections",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        },
+        {
+          "name": "FK_cd3ba29e152d5db229c37cf9130",
+          "columns": [
+            "bakeryId"
+          ],
+          "referencedTable": "bakeries",
+          "referencedColumns": [
+            "id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION"
+        }
+      ],
+      "indices": [
+        {
+          "name": "IDX_976b56dcaf05d0efd01a8ade56",
+          "columns": [
+            "bakeryId",
+            "connectionId",
+            "status"
+          ],
+          "unique": false,
+          "where": null
+        }
+      ],
+      "uniqueConstraints": []
+    }
+  ]
+}

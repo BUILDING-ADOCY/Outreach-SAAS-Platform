@@ -13,9 +13,11 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProductController = void 0;
+const openapi = require("@nestjs/swagger");
 const common_1 = require("@nestjs/common");
 const swagger_1 = require("@nestjs/swagger");
 const current_bakery_decorator_1 = require("../../common/decorators/current-bakery.decorator");
+const current_user_decorator_1 = require("../../common/decorators/current-user.decorator");
 const roles_decorator_1 = require("../../common/decorators/roles.decorator");
 const user_role_enum_1 = require("../../common/enums/user-role.enum");
 const bakery_guard_1 = require("../../common/guards/bakery.guard");
@@ -43,10 +45,10 @@ let ProductController = class ProductController {
             data: await this.menuService.getAdminMenu(bakeryId, query),
         };
     }
-    async createProduct(bakeryId, dto) {
+    async createProduct(bakeryId, performedBy, dto) {
         return {
             message: 'Product created successfully',
-            data: await this.menuService.createProduct(bakeryId, dto),
+            data: await this.menuService.createProduct(bakeryId, dto, performedBy),
         };
     }
     async listProducts(bakeryId, query) {
@@ -61,10 +63,10 @@ let ProductController = class ProductController {
             data: await this.menuService.getProductById(bakeryId, productId),
         };
     }
-    async updateProduct(bakeryId, productId, dto) {
+    async updateProduct(bakeryId, performedBy, productId, dto) {
         return {
             message: 'Product updated successfully',
-            data: await this.menuService.updateProduct(bakeryId, productId, dto),
+            data: await this.menuService.updateProduct(bakeryId, productId, dto, performedBy),
         };
     }
     async removeProduct(bakeryId, productId) {
@@ -74,16 +76,16 @@ let ProductController = class ProductController {
             data: null,
         };
     }
-    async createVariant(bakeryId, productId, dto) {
+    async createVariant(bakeryId, performedBy, productId, dto) {
         return {
             message: 'Product variant created successfully',
-            data: await this.menuService.createVariant(bakeryId, productId, dto),
+            data: await this.menuService.createVariant(bakeryId, productId, dto, performedBy),
         };
     }
-    async updateVariant(bakeryId, productId, variantId, dto) {
+    async updateVariant(bakeryId, performedBy, productId, variantId, dto) {
         return {
             message: 'Product variant updated successfully',
-            data: await this.menuService.updateVariant(bakeryId, productId, variantId, dto),
+            data: await this.menuService.updateVariant(bakeryId, productId, variantId, dto, performedBy),
         };
     }
     async removeVariant(bakeryId, productId, variantId) {
@@ -122,7 +124,7 @@ __decorate([
         name: 'available',
         required: false,
         type: Boolean,
-        description: 'Filter only available products.',
+        description: 'Filter only orderable products for storefront sale.',
     }),
     (0, swagger_1.ApiQuery)({
         name: 'search',
@@ -131,6 +133,7 @@ __decorate([
         description: 'Search products by name or SKU.',
     }),
     (0, swagger_1.ApiOkResponse)({ description: 'Public menu fetched successfully.' }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, common_1.Param)('slug')),
     __param(1, (0, common_1.Query)()),
     __metadata("design:type", Function),
@@ -161,7 +164,13 @@ __decorate([
         name: 'available',
         required: false,
         type: Boolean,
-        description: 'Filter only available products.',
+        description: 'Filter by manual availability status.',
+    }),
+    (0, swagger_1.ApiQuery)({
+        name: 'published',
+        required: false,
+        type: Boolean,
+        description: 'Filter by storefront publication status.',
     }),
     (0, swagger_1.ApiQuery)({
         name: 'search',
@@ -174,6 +183,7 @@ __decorate([
     (0, swagger_1.ApiForbiddenResponse)({
         description: 'The user does not have access to this bakery menu.',
     }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
     __param(1, (0, common_1.Query)()),
     __metadata("design:type", Function),
@@ -190,10 +200,12 @@ __decorate([
     (0, common_1.Post)(),
     (0, swagger_1.ApiBody)({ type: create_product_dto_1.CreateProductDto }),
     (0, swagger_1.ApiCreatedResponse)({ description: 'Product created successfully.' }),
+    openapi.ApiResponse({ status: 201 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
-    __param(1, (0, common_1.Body)()),
+    __param(1, (0, current_user_decorator_1.CurrentUser)('id')),
+    __param(2, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, create_product_dto_1.CreateProductDto]),
+    __metadata("design:paramtypes", [String, String, create_product_dto_1.CreateProductDto]),
     __metadata("design:returntype", Promise)
 ], ProductController.prototype, "createProduct", null);
 __decorate([
@@ -220,7 +232,13 @@ __decorate([
         name: 'available',
         required: false,
         type: Boolean,
-        description: 'Filter only available products.',
+        description: 'Filter by manual availability status.',
+    }),
+    (0, swagger_1.ApiQuery)({
+        name: 'published',
+        required: false,
+        type: Boolean,
+        description: 'Filter by storefront publication status.',
     }),
     (0, swagger_1.ApiQuery)({
         name: 'search',
@@ -229,6 +247,7 @@ __decorate([
         description: 'Search products by name or SKU.',
     }),
     (0, swagger_1.ApiOkResponse)({ description: 'Products fetched successfully.' }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
     __param(1, (0, common_1.Query)()),
     __metadata("design:type", Function),
@@ -249,6 +268,7 @@ __decorate([
         format: 'uuid',
     }),
     (0, swagger_1.ApiOkResponse)({ description: 'Product fetched successfully.' }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
     __param(1, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
@@ -270,11 +290,13 @@ __decorate([
     }),
     (0, swagger_1.ApiBody)({ type: update_product_dto_1.UpdateProductDto }),
     (0, swagger_1.ApiOkResponse)({ description: 'Product updated successfully.' }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
-    __param(1, (0, common_1.Param)('id')),
-    __param(2, (0, common_1.Body)()),
+    __param(1, (0, current_user_decorator_1.CurrentUser)('id')),
+    __param(2, (0, common_1.Param)('id')),
+    __param(3, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, update_product_dto_1.UpdateProductDto]),
+    __metadata("design:paramtypes", [String, String, String, update_product_dto_1.UpdateProductDto]),
     __metadata("design:returntype", Promise)
 ], ProductController.prototype, "updateProduct", null);
 __decorate([
@@ -291,6 +313,7 @@ __decorate([
         format: 'uuid',
     }),
     (0, swagger_1.ApiOkResponse)({ description: 'Product deleted successfully.' }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
     __param(1, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
@@ -314,11 +337,13 @@ __decorate([
     (0, swagger_1.ApiCreatedResponse)({
         description: 'Product variant created successfully.',
     }),
+    openapi.ApiResponse({ status: 201 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
-    __param(1, (0, common_1.Param)('productId')),
-    __param(2, (0, common_1.Body)()),
+    __param(1, (0, current_user_decorator_1.CurrentUser)('id')),
+    __param(2, (0, common_1.Param)('productId')),
+    __param(3, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, create_product_variant_dto_1.CreateProductVariantDto]),
+    __metadata("design:paramtypes", [String, String, String, create_product_variant_dto_1.CreateProductVariantDto]),
     __metadata("design:returntype", Promise)
 ], ProductController.prototype, "createVariant", null);
 __decorate([
@@ -341,12 +366,14 @@ __decorate([
     }),
     (0, swagger_1.ApiBody)({ type: update_product_variant_dto_1.UpdateProductVariantDto }),
     (0, swagger_1.ApiOkResponse)({ description: 'Product variant updated successfully.' }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
-    __param(1, (0, common_1.Param)('productId')),
-    __param(2, (0, common_1.Param)('variantId')),
-    __param(3, (0, common_1.Body)()),
+    __param(1, (0, current_user_decorator_1.CurrentUser)('id')),
+    __param(2, (0, common_1.Param)('productId')),
+    __param(3, (0, common_1.Param)('variantId')),
+    __param(4, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, String, update_product_variant_dto_1.UpdateProductVariantDto]),
+    __metadata("design:paramtypes", [String, String, String, String, update_product_variant_dto_1.UpdateProductVariantDto]),
     __metadata("design:returntype", Promise)
 ], ProductController.prototype, "updateVariant", null);
 __decorate([
@@ -368,6 +395,7 @@ __decorate([
         format: 'uuid',
     }),
     (0, swagger_1.ApiOkResponse)({ description: 'Product variant deleted successfully.' }),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
     __param(1, (0, common_1.Param)('productId')),
     __param(2, (0, common_1.Param)('variantId')),

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1716000000000-OperationalFoundations.ts",
+  "contractVersion": 1,
+  "contractFile": "compatibility/schema-contract.json",
+  "contractHash": "c07d28a5fba04e33d5e2650d995fc66523f667be47af56144311bef099e3b8ab",
+  "latestMigration": "1716000000000-OperationalFoundations.ts",
+  "dbViewsRepository": "bakestake-db-views",
+  "releaseNotesPath": "docs/db-views-releases/1716000000000-operational-foundations.md",
+  "materializedViewRefreshRequired": true,
+  "breakingChanges": []
+}

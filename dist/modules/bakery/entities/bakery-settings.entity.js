@@ -10,10 +10,14 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BakerySettings = void 0;
+const openapi = require("@nestjs/swagger");
 const typeorm_1 = require("typeorm");
 const payment_provider_enum_1 = require("../../../common/enums/payment-provider.enum");
 const bakery_entity_1 = require("./bakery.entity");
 let BakerySettings = class BakerySettings {
+    static _OPENAPI_METADATA_FACTORY() {
+        return { id: { required: true, type: () => String }, bakeryId: { required: true, type: () => String }, bakery: { required: true, type: () => require("./bakery.entity").Bakery }, currency: { required: true, type: () => String }, timezone: { required: true, type: () => String }, orderPrefix: { required: true, type: () => String }, allowOnlineOrders: { required: true, type: () => Boolean }, allowCashOnDelivery: { required: true, type: () => Boolean }, defaultPaymentProvider: { required: true, enum: require("../../../common/enums/payment-provider.enum").PaymentProvider }, taxRate: { required: true, type: () => Number }, paymentAccountConfiguredAt: { required: true, type: () => Date, nullable: true }, createdAt: { required: true, type: () => Date }, updatedAt: { required: true, type: () => Date } };
+    }
 };
 exports.BakerySettings = BakerySettings;
 __decorate([
@@ -63,6 +67,10 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'decimal', precision: 5, scale: 2, default: 0 }),
     __metadata("design:type", Number)
 ], BakerySettings.prototype, "taxRate", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'timestamptz', nullable: true }),
+    __metadata("design:type", Object)
+], BakerySettings.prototype, "paymentAccountConfiguredAt", void 0);
 __decorate([
     (0, typeorm_1.CreateDateColumn)(),
     __metadata("design:type", Date)

@@ -1,0 +1,5 @@
+project_name    = "bakestake"
+environment     = "staging"
+region          = "us-east-1"
+container_image = "ghcr.io/example/bakestake-backend:staging"
+alert_email     = "platform-staging@example.com"

@@ -7,4 +7,5 @@ var UserRole;
     UserRole["ADMIN"] = "ADMIN";
     UserRole["STAFF"] = "STAFF";
     UserRole["CUSTOMER"] = "CUSTOMER";
+    UserRole["PLATFORM_ADMIN"] = "PLATFORM_ADMIN";
 })(UserRole || (exports.UserRole = UserRole = {}));

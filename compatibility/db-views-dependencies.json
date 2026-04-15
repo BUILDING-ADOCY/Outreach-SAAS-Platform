@@ -1,0 +1,465 @@
+{
+  "manifestVersion": 1,
+  "viewsRepository": "bakestake-db-views",
+  "consumedTables": [
+    {
+      "table": "bakeries",
+      "tenantBoundary": {
+        "type": "tenant_root",
+        "column": "id"
+      },
+      "viewModels": [
+        "storefront_bakeries",
+        "merchant_publish_eligibility"
+      ],
+      "columns": [
+        "id",
+        "name",
+        "slug",
+        "email",
+        "phone",
+        "address",
+        "city",
+        "state",
+        "country",
+        "postalCode",
+        "logoUrl",
+        "bannerUrl",
+        "identityOrganizationId",
+        "isActive",
+        "isPublished",
+        "acceptedTermsAt",
+        "createdAt",
+        "updatedAt",
+        "deletedAt"
+      ]
+    },
+    {
+      "table": "bakery_settings",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId"
+      },
+      "viewModels": [
+        "merchant_publish_eligibility",
+        "storefront_checkout_settings"
+      ],
+      "columns": [
+        "id",
+        "bakeryId",
+        "currency",
+        "timezone",
+        "orderPrefix",
+        "allowOnlineOrders",
+        "allowCashOnDelivery",
+        "defaultPaymentProvider",
+        "taxRate",
+        "paymentAccountConfiguredAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    {
+      "table": "locations",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId"
+      },
+      "viewModels": [
+        "storefront_locations",
+        "inventory_location_rollups"
+      ],
+      "columns": [
+        "id",
+        "bakeryId",
+        "name",
+        "slug",
+        "addressLine1",
+        "addressLine2",
+        "city",
+        "state",
+        "country",
+        "postalCode",
+        "phone",
+        "timezone",
+        "isDefault",
+        "isActive",
+        "createdAt",
+        "updatedAt",
+        "deletedAt"
+      ]
+    },
+    {
+      "table": "categories",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId"
+      },
+      "viewModels": [
+        "storefront_catalog"
+      ],
+      "columns": [
+        "id",
+        "bakeryId",
+        "name",
+        "description",
+        "isActive",
+        "sortOrder",
+        "createdAt",
+        "updatedAt",
+        "deletedAt"
+      ]
+    },
+    {
+      "table": "products",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId"
+      },
+      "viewModels": [
+        "storefront_catalog",
+        "inventory_stock_views"
+      ],
+      "columns": [
+        "id",
+        "bakeryId",
+        "categoryId",
+        "name",
+        "slug",
+        "description",
+        "price",
+        "compareAtPrice",
+        "costPrice",
+        "sku",
+        "isAvailable",
+        "isPublished",
+        "isFeatured",
+        "imageUrl",
+        "preparationTimeMinutes",
+        "trackInventory",
+        "stockQuantity",
+        "lowStockThreshold",
+        "createdAt",
+        "updatedAt",
+        "deletedAt"
+      ]
+    },
+    {
+      "table": "product_variants",
+      "tenantBoundary": {
+        "type": "derived",
+        "column": "productId"
+      },
+      "viewModels": [
+        "storefront_catalog",
+        "inventory_stock_views"
+      ],
+      "columns": [
+        "id",
+        "productId",
+        "name",
+        "price",
+        "compareAtPrice",
+        "costPrice",
+        "sku",
+        "isDefault",
+        "isAvailable",
+        "trackInventory",
+        "stockQuantity",
+        "lowStockThreshold",
+        "createdAt",
+        "updatedAt",
+        "deletedAt"
+      ]
+    },
+    {
+      "table": "product_location_availability",
+      "tenantBoundary": {
+        "type": "derived",
+        "column": "locationId"
+      },
+      "viewModels": [
+        "storefront_catalog",
+        "location_availability_rollups"
+      ],
+      "columns": [
+        "id",
+        "productId",
+        "locationId",
+        "isAvailable",
+        "isPublished",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    {
+      "table": "inventory_stocks",
+      "tenantBoundary": {
+        "type": "derived",
+        "column": "locationId"
+      },
+      "viewModels": [
+        "inventory_stock_views",
+        "inventory_reconciliation"
+      ],
+      "columns": [
+        "id",
+        "locationId",
+        "productId",
+        "productVariantId",
+        "trackInventory",
+        "stockQuantity",
+        "lowStockThreshold",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    {
+      "table": "inventory_movements",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId"
+      },
+      "viewModels": [
+        "inventory_ledger",
+        "inventory_reconciliation"
+      ],
+      "columns": [
+        "id",
+        "bakeryId",
+        "locationId",
+        "productId",
+        "productVariantId",
+        "type",
+        "quantityChange",
+        "quantityBefore",
+        "quantityAfter",
+        "unitCost",
+        "reason",
+        "reference",
+        "performedBy",
+        "metadata",
+        "createdAt"
+      ]
+    },
+    {
+      "table": "orders",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId"
+      },
+      "viewModels": [
+        "order_fact",
+        "storefront_order_history"
+      ],
+      "columns": [
+        "id",
+        "bakeryId",
+        "customerId",
+        "locationId",
+        "orderNumber",
+        "status",
+        "subtotal",
+        "taxAmount",
+        "deliveryFee",
+        "discountAmount",
+        "totalAmount",
+        "notes",
+        "deliveryType",
+        "paymentStatus",
+        "placedAt",
+        "createdAt",
+        "updatedAt",
+        "deletedAt"
+      ]
+    },
+    {
+      "table": "order_items",
+      "tenantBoundary": {
+        "type": "derived",
+        "column": "orderId"
+      },
+      "viewModels": [
+        "order_fact",
+        "top_products"
+      ],
+      "columns": [
+        "id",
+        "orderId",
+        "productId",
+        "productVariantId",
+        "productNameSnapshot",
+        "variantNameSnapshot",
+        "unitPrice",
+        "quantity",
+        "lineTotal",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    {
+      "table": "order_events",
+      "tenantBoundary": {
+        "type": "derived",
+        "column": "orderId"
+      },
+      "viewModels": [
+        "order_timeline"
+      ],
+      "columns": [
+        "id",
+        "orderId",
+        "type",
+        "actorIdentityUserId",
+        "correlationId",
+        "metadata",
+        "createdAt"
+      ]
+    },
+    {
+      "table": "payments",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId"
+      },
+      "viewModels": [
+        "payment_fact",
+        "merchant_finance_summary"
+      ],
+      "columns": [
+        "id",
+        "bakeryId",
+        "orderId",
+        "provider",
+        "providerPaymentId",
+        "amount",
+        "currency",
+        "status",
+        "metadata",
+        "paidAt",
+        "createdAt",
+        "updatedAt",
+        "deletedAt"
+      ]
+    },
+    {
+      "table": "refunds",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId"
+      },
+      "viewModels": [
+        "refund_fact",
+        "merchant_finance_summary"
+      ],
+      "columns": [
+        "id",
+        "bakeryId",
+        "orderId",
+        "paymentId",
+        "provider",
+        "providerRefundId",
+        "amount",
+        "currency",
+        "reason",
+        "metadata",
+        "refundedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    {
+      "table": "payment_webhook_events",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId"
+      },
+      "viewModels": [
+        "payment_webhook_audit"
+      ],
+      "columns": [
+        "id",
+        "bakeryId",
+        "paymentId",
+        "provider",
+        "eventType",
+        "externalEventId",
+        "signatureVerified",
+        "processingStatus",
+        "errorMessage",
+        "payload",
+        "correlationId",
+        "processedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    {
+      "table": "pos_connections",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId"
+      },
+      "viewModels": [
+        "pos_connector_health"
+      ],
+      "columns": [
+        "id",
+        "bakeryId",
+        "provider",
+        "displayName",
+        "status",
+        "credentials",
+        "scopes",
+        "lastSyncedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    {
+      "table": "external_mappings",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId"
+      },
+      "viewModels": [
+        "pos_mapping_reconciliation"
+      ],
+      "columns": [
+        "id",
+        "bakeryId",
+        "connectionId",
+        "entityType",
+        "entityId",
+        "externalId",
+        "metadata",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    {
+      "table": "sync_jobs",
+      "tenantBoundary": {
+        "type": "bakery",
+        "column": "bakeryId"
+      },
+      "viewModels": [
+        "pos_sync_status"
+      ],
+      "columns": [
+        "id",
+        "bakeryId",
+        "connectionId",
+        "jobType",
+        "status",
+        "attempts",
+        "lastError",
+        "payload",
+        "startedAt",
+        "completedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  ]
+}

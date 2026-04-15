@@ -42,7 +42,7 @@ export class Media {
   @Column({ type: 'varchar', length: 255, nullable: true })
   altText: string | null;
 
-  @Column('uuid')
+  @Column({ type: 'varchar', length: 64 })
   uploadedBy: string;
 
   @CreateDateColumn()

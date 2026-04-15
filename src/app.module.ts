@@ -1,55 +1,110 @@
-import { Module } from '@nestjs/common';
+import {
+  MiddlewareConsumer,
+  Module,
+  NestModule,
+  RequestMethod,
+} from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import * as Joi from 'joi';
 import appConfig from './config/app.config';
 import { databaseConfig, getTypeOrmConfig } from './config/database.config';
+import { validateEnvironment } from './config/env.validation';
+import { identityConfig } from './config/identity.config';
 import { jwtConfig } from './config/jwt.config';
+import { observabilityConfig } from './config/observability.config';
+import { queueConfig } from './config/queue.config';
 import { redisConfig } from './config/redis.config';
+import { CorrelationIdMiddleware } from './common/middleware/correlation-id.middleware';
+import { QueueModule } from './infrastructure/queue/queue.module';
+import { AuthRateLimitMiddleware } from './infrastructure/rate-limit/auth-rate-limit.middleware';
+import { RedisModule } from './infrastructure/redis/redis.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BakeryModule } from './modules/bakery/bakery.module';
 import { CustomerModule } from './modules/customer/customer.module';
+import { HealthModule } from './modules/health/health.module';
+import { IdentityClientModule } from './modules/identity-client/identity-client.module';
+import { IdempotencyModule } from './modules/idempotency/idempotency.module';
+import { LocationModule } from './modules/location/location.module';
 import { MediaModule } from './modules/media/media.module';
 import { MenuModule } from './modules/menu/menu.module';
 import { NotificationModule } from './modules/notification/notification.module';
+import { ObservabilityModule } from './modules/observability/observability.module';
 import { OrderModule } from './modules/order/order.module';
+import { OutreachModule } from './modules/outreach/outreach.module';
 import { PaymentModule } from './modules/payment/payment.module';
+import { CartModule } from './modules/cart/cart.module';
+import { PosModule } from './modules/pos/pos.module';
+import { OutboxModule } from './modules/outbox/outbox.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: '.env',
-      load: [appConfig, databaseConfig, jwtConfig, redisConfig],
-      validationSchema: Joi.object({
-        PORT: Joi.number().port().default(3000),
-        NODE_ENV: Joi.string()
-          .valid('development', 'test', 'production')
-          .default('development'),
-        DATABASE_HOST: Joi.string().required(),
-        DATABASE_PORT: Joi.number().port().required(),
-        DATABASE_USERNAME: Joi.string().required(),
-        DATABASE_PASSWORD: Joi.string().allow('').required(),
-        DATABASE_NAME: Joi.string().required(),
-        JWT_SECRET: Joi.string().min(16).required(),
-        JWT_EXPIRES_IN: Joi.string().required(),
-        REDIS_HOST: Joi.string().required(),
-        REDIS_PORT: Joi.number().port().required(),
-      }),
+      envFilePath: [
+        `.env.${process.env.NODE_ENV ?? 'development'}.local`,
+        `.env.${process.env.NODE_ENV ?? 'development'}`,
+        '.env',
+      ],
+      load: [
+        appConfig,
+        databaseConfig,
+        identityConfig,
+        jwtConfig,
+        observabilityConfig,
+        queueConfig,
+        redisConfig,
+      ],
+      validate: validateEnvironment,
+      validationOptions: {
+        abortEarly: false,
+        allowUnknown: true,
+      },
     }),
+    AuditModule,
+    IdempotencyModule,
+    QueueModule,
+    ObservabilityModule,
+    RedisModule,
     TypeOrmModule.forRootAsync({
       useFactory: getTypeOrmConfig,
     }),
     AnalyticsModule,
     AuthModule,
     BakeryModule,
+    CartModule,
     CustomerModule,
+    HealthModule,
+    IdentityClientModule,
+    LocationModule,
     MediaModule,
     MenuModule,
     NotificationModule,
+    OutboxModule,
     OrderModule,
+    OutreachModule,
+    PosModule,
     PaymentModule,
   ],
+  providers: [AuthRateLimitMiddleware],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer
+      .apply(CorrelationIdMiddleware)
+      .forRoutes({ path: '*path', method: RequestMethod.ALL });
+
+    consumer
+      .apply(AuthRateLimitMiddleware)
+      .forRoutes(
+        { path: 'auth/signup', method: RequestMethod.POST },
+        { path: 'auth/login', method: RequestMethod.POST },
+        { path: 'auth/verify-email/request', method: RequestMethod.POST },
+        { path: 'auth/verify-email/confirm', method: RequestMethod.POST },
+        { path: 'auth/password/forgot', method: RequestMethod.POST },
+        { path: 'auth/password/reset', method: RequestMethod.POST },
+        { path: 'identity/invites/accept', method: RequestMethod.POST },
+      );
+  }
+}

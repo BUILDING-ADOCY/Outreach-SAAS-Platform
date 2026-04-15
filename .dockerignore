@@ -8,3 +8,6 @@ npm-debug.log
 docker-compose.yml
 docker-compose.dev.yml
 .env
+microservices
+docs
+test

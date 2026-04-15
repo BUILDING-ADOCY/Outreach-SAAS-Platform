@@ -10,9 +10,13 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.QueryMediaDto = void 0;
+const openapi = require("@nestjs/swagger");
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class QueryMediaDto {
+    static _OPENAPI_METADATA_FACTORY() {
+        return { search: { required: false, type: () => String, minLength: 1, maxLength: 100 } };
+    }
 }
 exports.QueryMediaDto = QueryMediaDto;
 __decorate([

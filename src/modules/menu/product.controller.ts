@@ -22,6 +22,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { CurrentBakery } from '../../common/decorators/current-bakery.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { UserRole } from '../../common/enums/user-role.enum';
 import { BakeryGuard } from '../../common/guards/bakery.guard';
@@ -66,7 +67,7 @@ export class ProductController {
     name: 'available',
     required: false,
     type: Boolean,
-    description: 'Filter only available products.',
+    description: 'Filter only orderable products for storefront sale.',
   })
   @ApiQuery({
     name: 'search',
@@ -108,7 +109,13 @@ export class ProductController {
     name: 'available',
     required: false,
     type: Boolean,
-    description: 'Filter only available products.',
+    description: 'Filter by manual availability status.',
+  })
+  @ApiQuery({
+    name: 'published',
+    required: false,
+    type: Boolean,
+    description: 'Filter by storefront publication status.',
   })
   @ApiQuery({
     name: 'search',
@@ -142,11 +149,12 @@ export class ProductController {
   @ApiCreatedResponse({ description: 'Product created successfully.' })
   async createProduct(
     @CurrentBakery() bakeryId: string,
+    @CurrentUser('id') performedBy: string,
     @Body() dto: CreateProductDto,
   ) {
     return {
       message: 'Product created successfully',
-      data: await this.menuService.createProduct(bakeryId, dto),
+      data: await this.menuService.createProduct(bakeryId, dto, performedBy),
     };
   }
 
@@ -173,7 +181,13 @@ export class ProductController {
     name: 'available',
     required: false,
     type: Boolean,
-    description: 'Filter only available products.',
+    description: 'Filter by manual availability status.',
+  })
+  @ApiQuery({
+    name: 'published',
+    required: false,
+    type: Boolean,
+    description: 'Filter by storefront publication status.',
   })
   @ApiQuery({
     name: 'search',
@@ -231,12 +245,18 @@ export class ProductController {
   @ApiOkResponse({ description: 'Product updated successfully.' })
   async updateProduct(
     @CurrentBakery() bakeryId: string,
+    @CurrentUser('id') performedBy: string,
     @Param('id') productId: string,
     @Body() dto: UpdateProductDto,
   ) {
     return {
       message: 'Product updated successfully',
-      data: await this.menuService.updateProduct(bakeryId, productId, dto),
+      data: await this.menuService.updateProduct(
+        bakeryId,
+        productId,
+        dto,
+        performedBy,
+      ),
     };
   }
 
@@ -282,12 +302,18 @@ export class ProductController {
   })
   async createVariant(
     @CurrentBakery() bakeryId: string,
+    @CurrentUser('id') performedBy: string,
     @Param('productId') productId: string,
     @Body() dto: CreateProductVariantDto,
   ) {
     return {
       message: 'Product variant created successfully',
-      data: await this.menuService.createVariant(bakeryId, productId, dto),
+      data: await this.menuService.createVariant(
+        bakeryId,
+        productId,
+        dto,
+        performedBy,
+      ),
     };
   }
 
@@ -312,6 +338,7 @@ export class ProductController {
   @ApiOkResponse({ description: 'Product variant updated successfully.' })
   async updateVariant(
     @CurrentBakery() bakeryId: string,
+    @CurrentUser('id') performedBy: string,
     @Param('productId') productId: string,
     @Param('variantId') variantId: string,
     @Body() dto: UpdateProductVariantDto,
@@ -323,6 +350,7 @@ export class ProductController {
         productId,
         variantId,
         dto,
+        performedBy,
       ),
     };
   }

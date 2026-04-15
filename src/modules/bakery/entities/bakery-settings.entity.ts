@@ -51,6 +51,9 @@ export class BakerySettings {
   @Column({ type: 'decimal', precision: 5, scale: 2, default: 0 })
   taxRate: number;
 
+  @Column({ type: 'timestamptz', nullable: true })
+  paymentAccountConfiguredAt: Date | null;
+
   @CreateDateColumn()
   createdAt: Date;
 

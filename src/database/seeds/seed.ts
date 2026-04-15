@@ -1,10 +1,8 @@
 import 'reflect-metadata';
-import * as bcrypt from 'bcrypt';
 import { PaymentProvider } from '../../common/enums/payment-provider.enum';
-import { UserRole } from '../../common/enums/user-role.enum';
-import { User } from '../../modules/auth/entities/user.entity';
 import { BakerySettings } from '../../modules/bakery/entities/bakery-settings.entity';
 import { Bakery } from '../../modules/bakery/entities/bakery.entity';
+import { Location } from '../../modules/location/entities/location.entity';
 import { Category } from '../../modules/menu/entities/category.entity';
 import { ProductVariant } from '../../modules/menu/entities/product-variant.entity';
 import { Product } from '../../modules/menu/entities/product.entity';
@@ -15,7 +13,7 @@ async function seed(): Promise<void> {
 
   const bakeryRepository = AppDataSource.getRepository(Bakery);
   const bakerySettingsRepository = AppDataSource.getRepository(BakerySettings);
-  const userRepository = AppDataSource.getRepository(User);
+  const locationRepository = AppDataSource.getRepository(Location);
   const categoryRepository = AppDataSource.getRepository(Category);
   const productRepository = AppDataSource.getRepository(Product);
   const variantRepository = AppDataSource.getRepository(ProductVariant);
@@ -45,7 +43,11 @@ async function seed(): Promise<void> {
       postalCode: '78701',
       logoUrl: 'https://cdn.example.com/sweet-crumbs/logo.png',
       bannerUrl: 'https://cdn.example.com/sweet-crumbs/banner.png',
+      identityOrganizationId:
+        process.env.IDENTITY_SEED_ORGANIZATION_ID?.trim() || null,
       isActive: true,
+      isPublished: true,
+      acceptedTermsAt: new Date(),
     }),
   );
 
@@ -59,18 +61,23 @@ async function seed(): Promise<void> {
       allowCashOnDelivery: true,
       defaultPaymentProvider: PaymentProvider.STRIPE,
       taxRate: 8.25,
+      paymentAccountConfiguredAt: new Date(),
     }),
   );
 
-  const passwordHash = await bcrypt.hash('Bakery123', 12);
-
-  await userRepository.save(
-    userRepository.create({
+  await locationRepository.save(
+    locationRepository.create({
       bakeryId: bakery.id,
-      name: 'Avery Baker',
-      email: 'owner@sweetcrumbs.test',
-      passwordHash,
-      role: UserRole.OWNER,
+      name: 'Main Street Storefront',
+      slug: 'main-street',
+      addressLine1: '42 Main Street',
+      city: 'Austin',
+      state: 'Texas',
+      country: 'USA',
+      postalCode: '78701',
+      phone: '+15551234567',
+      timezone: 'America/Chicago',
+      isDefault: true,
       isActive: true,
     }),
   );
@@ -105,12 +112,17 @@ async function seed(): Promise<void> {
         'Rich chocolate sponge layered with ganache and buttercream.',
       price: 38,
       compareAtPrice: 42,
+      costPrice: 21,
       sku: 'CAKE-CHOC-001',
       isAvailable: true,
+      isPublished: true,
       isFeatured: true,
       imageUrl:
         'https://cdn.example.com/sweet-crumbs/products/chocolate-cake.png',
       preparationTimeMinutes: 45,
+      trackInventory: false,
+      stockQuantity: 0,
+      lowStockThreshold: 0,
     }),
   );
 
@@ -123,11 +135,16 @@ async function seed(): Promise<void> {
       description: 'Flaky all-butter croissant baked fresh every morning.',
       price: 4.5,
       compareAtPrice: null,
+      costPrice: 1.8,
       sku: 'PASTRY-CROISSANT-001',
       isAvailable: true,
+      isPublished: true,
       isFeatured: true,
       imageUrl: 'https://cdn.example.com/sweet-crumbs/products/croissant.png',
       preparationTimeMinutes: 8,
+      trackInventory: false,
+      stockQuantity: 0,
+      lowStockThreshold: 0,
     }),
   );
 
@@ -136,33 +153,53 @@ async function seed(): Promise<void> {
       productId: chocolateCake.id,
       name: '6 inch',
       price: 38,
+      compareAtPrice: 42,
+      costPrice: 21,
       sku: 'CAKE-CHOC-6',
       isDefault: true,
+      isAvailable: true,
+      trackInventory: true,
       stockQuantity: 15,
+      lowStockThreshold: 3,
     }),
     variantRepository.create({
       productId: chocolateCake.id,
       name: '8 inch',
       price: 52,
+      compareAtPrice: 58,
+      costPrice: 29,
       sku: 'CAKE-CHOC-8',
       isDefault: false,
+      isAvailable: true,
+      trackInventory: true,
       stockQuantity: 10,
+      lowStockThreshold: 2,
     }),
     variantRepository.create({
       productId: croissant.id,
       name: 'Single',
       price: 4.5,
+      compareAtPrice: null,
+      costPrice: 1.8,
       sku: 'PASTRY-CROISSANT-S',
       isDefault: true,
+      isAvailable: true,
+      trackInventory: true,
       stockQuantity: 80,
+      lowStockThreshold: 12,
     }),
     variantRepository.create({
       productId: croissant.id,
       name: 'Box of 6',
       price: 24,
+      compareAtPrice: 27,
+      costPrice: 10.5,
       sku: 'PASTRY-CROISSANT-6',
       isDefault: false,
+      isAvailable: true,
+      trackInventory: true,
       stockQuantity: 20,
+      lowStockThreshold: 4,
     }),
   ]);
 

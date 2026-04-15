@@ -10,9 +10,13 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProductVariant = void 0;
+const openapi = require("@nestjs/swagger");
 const typeorm_1 = require("typeorm");
 const product_entity_1 = require("./product.entity");
 let ProductVariant = class ProductVariant {
+    static _OPENAPI_METADATA_FACTORY() {
+        return { id: { required: true, type: () => String }, productId: { required: true, type: () => String }, product: { required: true, type: () => require("./product.entity").Product }, name: { required: true, type: () => String }, price: { required: true, type: () => Number }, compareAtPrice: { required: true, type: () => Number, nullable: true }, costPrice: { required: true, type: () => Number, nullable: true }, sku: { required: true, type: () => String, nullable: true }, isDefault: { required: true, type: () => Boolean }, isAvailable: { required: true, type: () => Boolean }, trackInventory: { required: true, type: () => Boolean }, stockQuantity: { required: true, type: () => Number }, lowStockThreshold: { required: true, type: () => Number }, createdAt: { required: true, type: () => Date }, updatedAt: { required: true, type: () => Date }, deletedAt: { required: true, type: () => Date, nullable: true } };
+    }
 };
 exports.ProductVariant = ProductVariant;
 __decorate([
@@ -39,6 +43,14 @@ __decorate([
     __metadata("design:type", Number)
 ], ProductVariant.prototype, "price", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ type: 'decimal', precision: 10, scale: 2, nullable: true }),
+    __metadata("design:type", Object)
+], ProductVariant.prototype, "compareAtPrice", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'decimal', precision: 10, scale: 2, nullable: true }),
+    __metadata("design:type", Object)
+], ProductVariant.prototype, "costPrice", void 0);
+__decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 100, nullable: true }),
     __metadata("design:type", Object)
 ], ProductVariant.prototype, "sku", void 0);
@@ -47,9 +59,21 @@ __decorate([
     __metadata("design:type", Boolean)
 ], ProductVariant.prototype, "isDefault", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ default: true }),
+    __metadata("design:type", Boolean)
+], ProductVariant.prototype, "isAvailable", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ default: true }),
+    __metadata("design:type", Boolean)
+], ProductVariant.prototype, "trackInventory", void 0);
+__decorate([
     (0, typeorm_1.Column)({ type: 'int', default: 0 }),
     __metadata("design:type", Number)
 ], ProductVariant.prototype, "stockQuantity", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'int', default: 0 }),
+    __metadata("design:type", Number)
+], ProductVariant.prototype, "lowStockThreshold", void 0);
 __decorate([
     (0, typeorm_1.CreateDateColumn)(),
     __metadata("design:type", Date)

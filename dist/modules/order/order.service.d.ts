@@ -1,0 +1,30 @@
+import { DataSource, Repository } from 'typeorm';
+import { BakerySettings } from '../bakery/entities/bakery-settings.entity';
+import { Customer } from '../customer/entities/customer.entity';
+import { ProductVariant } from '../menu/entities/product-variant.entity';
+import { Product } from '../menu/entities/product.entity';
+import { NotificationService } from '../notification/notification.service';
+import { CancelOrderDto } from './dto/cancel-order.dto';
+import { CreateOrderDto } from './dto/create-order.dto';
+import { ListOrdersDto } from './dto/list-orders.dto';
+import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
+import { OrderItem } from './entities/order-item.entity';
+import { Order } from './entities/order.entity';
+export declare class OrderService {
+    private readonly dataSource;
+    private readonly orderRepository;
+    private readonly orderItemRepository;
+    private readonly productRepository;
+    private readonly productVariantRepository;
+    private readonly customerRepository;
+    private readonly bakerySettingsRepository;
+    private readonly notificationService;
+    constructor(dataSource: DataSource, orderRepository: Repository<Order>, orderItemRepository: Repository<OrderItem>, productRepository: Repository<Product>, productVariantRepository: Repository<ProductVariant>, customerRepository: Repository<Customer>, bakerySettingsRepository: Repository<BakerySettings>, notificationService: NotificationService);
+    createOrder(bakeryId: string, dto: CreateOrderDto): Promise<Order>;
+    listOrders(bakeryId: string, query: ListOrdersDto): Promise<Order[]>;
+    getOrderById(bakeryId: string, orderId: string): Promise<Order>;
+    updateOrderStatus(bakeryId: string, orderId: string, dto: UpdateOrderStatusDto): Promise<Order>;
+    cancelOrder(bakeryId: string, orderId: string, dto: CancelOrderDto): Promise<Order>;
+    private generateOrderNumber;
+    private roundAmount;
+}

@@ -5,6 +5,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { UserRole } from '../enums/user-role.enum';
 import { AuthenticatedRequest } from '../interfaces/authenticated-request.interface';
 
 @Injectable()
@@ -27,7 +28,11 @@ export class BakeryGuard implements CanActivate {
       throw new ForbiddenException('Bakery context is missing for this user');
     }
 
-    const body = request.body as Record<string, unknown> | undefined;
+    if (user.role === UserRole.PLATFORM_ADMIN) {
+      return true;
+    }
+
+    const body = request.body;
     const bakeryIdInBody = body?.['bakeryId'];
     const bakeryIdInQuery = request.query['bakeryId'];
     const bodyBakeryId =

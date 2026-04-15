@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -9,6 +17,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { CurrentBakery } from '../../common/decorators/current-bakery.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { Idempotent } from '../../common/decorators/idempotent.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { UserRole } from '../../common/enums/user-role.enum';
 import { BakeryGuard } from '../../common/guards/bakery.guard';
@@ -35,13 +45,21 @@ export class PaymentController {
   @ApiCreatedResponse({
     description: 'Payment intent created successfully.',
   })
+  @Idempotent({ scope: 'payments:create-intent' })
   async createPaymentIntent(
     @CurrentBakery() bakeryId: string,
+    @CurrentUser('identityUserId') actorIdentityUserId: string,
     @Body() dto: CreatePaymentIntentDto,
+    @Req() request: { correlationId?: string },
   ) {
     return {
       message: 'Payment intent created successfully',
-      data: await this.paymentService.createPaymentIntent(bakeryId, dto),
+      data: await this.paymentService.createPaymentIntent(
+        bakeryId,
+        dto,
+        actorIdentityUserId,
+        request.correlationId,
+      ),
     };
   }
 
@@ -54,11 +72,18 @@ export class PaymentController {
   @ApiOkResponse({ description: 'Payment verified successfully.' })
   async verifyPayment(
     @CurrentBakery() bakeryId: string,
+    @CurrentUser('identityUserId') actorIdentityUserId: string,
     @Body() dto: VerifyPaymentDto,
+    @Req() request: { correlationId?: string },
   ) {
     return {
       message: 'Payment verified successfully',
-      data: await this.paymentService.verifyPayment(bakeryId, dto),
+      data: await this.paymentService.verifyPayment(
+        bakeryId,
+        dto,
+        actorIdentityUserId,
+        request.correlationId,
+      ),
     };
   }
 
@@ -69,13 +94,21 @@ export class PaymentController {
   @Post('refund')
   @ApiBody({ type: RefundPaymentDto })
   @ApiOkResponse({ description: 'Payment refunded successfully.' })
+  @Idempotent({ scope: 'payments:refund' })
   async refundPayment(
     @CurrentBakery() bakeryId: string,
+    @CurrentUser('identityUserId') actorIdentityUserId: string,
     @Body() dto: RefundPaymentDto,
+    @Req() request: { correlationId?: string },
   ) {
     return {
       message: 'Payment refunded successfully',
-      data: await this.paymentService.refundPayment(bakeryId, dto),
+      data: await this.paymentService.refundPayment(
+        bakeryId,
+        dto,
+        actorIdentityUserId,
+        request.correlationId,
+      ),
     };
   }
 

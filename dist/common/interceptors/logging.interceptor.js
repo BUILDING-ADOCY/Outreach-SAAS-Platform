@@ -15,11 +15,43 @@ let LoggingInterceptor = LoggingInterceptor_1 = class LoggingInterceptor {
         this.logger = new common_1.Logger(LoggingInterceptor_1.name);
     }
     intercept(context, next) {
-        const request = context.switchToHttp().getRequest();
+        const http = context.switchToHttp();
+        const request = http.getRequest();
+        const response = http.getResponse();
         const startedAt = Date.now();
-        return next.handle().pipe((0, operators_1.tap)(() => {
-            const duration = Date.now() - startedAt;
-            this.logger.log(`${request.method} ${request.originalUrl} ${duration}ms`);
+        return next.handle().pipe((0, operators_1.tap)({
+            next: () => {
+                const duration = Date.now() - startedAt;
+                this.logger.log(JSON.stringify({
+                    event: 'http_request_completed',
+                    method: request.method,
+                    path: request.originalUrl,
+                    statusCode: response.statusCode ?? 200,
+                    durationMs: duration,
+                    correlationId: request.correlationId,
+                    ip: request.ip,
+                    userId: request.user?.id ?? null,
+                }));
+            },
+            error: (error) => {
+                const duration = Date.now() - startedAt;
+                const statusCode = error instanceof common_1.HttpException
+                    ? error.getStatus()
+                    : (response.statusCode ?? 500);
+                this.logger.error(JSON.stringify({
+                    event: 'http_request_failed',
+                    method: request.method,
+                    path: request.originalUrl,
+                    statusCode,
+                    durationMs: duration,
+                    correlationId: request.correlationId,
+                    ip: request.ip,
+                    userId: request.user?.id ?? null,
+                    error: error instanceof Error
+                        ? error.message
+                        : 'Unknown request error',
+                }));
+            },
         }));
     }
 };

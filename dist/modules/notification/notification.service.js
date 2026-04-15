@@ -14,17 +14,20 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.NotificationService = void 0;
 const common_1 = require("@nestjs/common");
+const queue_service_1 = require("../../infrastructure/queue/queue.service");
+const queue_constants_1 = require("../../infrastructure/queue/queue.constants");
 const notification_provider_interface_1 = require("./providers/notification-provider.interface");
 const bakery_welcome_template_1 = require("./templates/bakery-welcome.template");
 const order_confirmation_template_1 = require("./templates/order-confirmation.template");
 const order_status_update_template_1 = require("./templates/order-status-update.template");
 let NotificationService = class NotificationService {
-    constructor(notificationProvider) {
+    constructor(queueService, notificationProvider) {
+        this.queueService = queueService;
         this.notificationProvider = notificationProvider;
     }
     async sendBakeryWelcomeEmail(params) {
         const template = (0, bakery_welcome_template_1.renderBakeryWelcomeTemplate)(params);
-        await this.notificationProvider.send({
+        await this.enqueue({
             to: params.to,
             ...template,
         });
@@ -40,7 +43,7 @@ let NotificationService = class NotificationService {
             totalAmount: params.totalAmount,
             currency: params.currency,
         });
-        await this.notificationProvider.send({
+        await this.enqueue({
             to: params.to,
             ...template,
         });
@@ -55,16 +58,24 @@ let NotificationService = class NotificationService {
             orderNumber: params.orderNumber,
             status: params.status,
         });
-        await this.notificationProvider.send({
+        await this.enqueue({
             to: params.to,
             ...template,
         });
         return true;
     }
+    async deliver(message) {
+        await this.notificationProvider.send(message);
+    }
+    async enqueue(message) {
+        await this.queueService.enqueue(queue_constants_1.APP_QUEUE_NAMES.NOTIFICATIONS, 'notification.send', {
+            message,
+        });
+    }
 };
 exports.NotificationService = NotificationService;
 exports.NotificationService = NotificationService = __decorate([
     (0, common_1.Injectable)(),
-    __param(0, (0, common_1.Inject)(notification_provider_interface_1.NOTIFICATION_PROVIDER)),
-    __metadata("design:paramtypes", [Object])
+    __param(1, (0, common_1.Inject)(notification_provider_interface_1.NOTIFICATION_PROVIDER)),
+    __metadata("design:paramtypes", [queue_service_1.AppQueueService, Object])
 ], NotificationService);

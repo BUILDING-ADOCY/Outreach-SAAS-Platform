@@ -1,0 +1,30 @@
+import { DeliveryType } from '../../../common/enums/delivery-type.enum';
+import { OrderStatus } from '../../../common/enums/order-status.enum';
+import { PaymentStatus } from '../../../common/enums/payment-status.enum';
+import { Bakery } from '../../bakery/entities/bakery.entity';
+import { Customer } from '../../customer/entities/customer.entity';
+import { Payment } from '../../payment/entities/payment.entity';
+import { OrderItem } from './order-item.entity';
+export declare class Order {
+    id: string;
+    bakeryId: string;
+    bakery: Bakery;
+    customerId: string | null;
+    customer: Customer | null;
+    orderNumber: string;
+    status: OrderStatus;
+    subtotal: number;
+    taxAmount: number;
+    deliveryFee: number;
+    discountAmount: number;
+    totalAmount: number;
+    notes: string | null;
+    deliveryType: DeliveryType;
+    paymentStatus: PaymentStatus;
+    placedAt: Date;
+    items: OrderItem[];
+    payments: Payment[];
+    createdAt: Date;
+    updatedAt: Date;
+    deletedAt: Date | null;
+}

@@ -8,42 +8,28 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthModule = void 0;
 const common_1 = require("@nestjs/common");
-const config_1 = require("@nestjs/config");
 const jwt_1 = require("@nestjs/jwt");
-const passport_1 = require("@nestjs/passport");
 const typeorm_1 = require("@nestjs/typeorm");
-const bakery_settings_entity_1 = require("../bakery/entities/bakery-settings.entity");
 const bakery_entity_1 = require("../bakery/entities/bakery.entity");
-const notification_module_1 = require("../notification/notification.module");
+const bakery_settings_entity_1 = require("../bakery/entities/bakery-settings.entity");
+const identity_client_module_1 = require("../identity-client/identity-client.module");
+const location_entity_1 = require("../location/entities/location.entity");
 const auth_controller_1 = require("./auth.controller");
 const auth_service_1 = require("./auth.service");
-const user_entity_1 = require("./entities/user.entity");
-const local_auth_guard_1 = require("./guards/local-auth.guard");
-const jwt_strategy_1 = require("./strategies/jwt.strategy");
-const local_strategy_1 = require("./strategies/local.strategy");
+const dev_auth_controller_1 = require("./dev-auth.controller");
+const isDevelopment = (process.env.NODE_ENV ?? 'development') === 'development';
 let AuthModule = class AuthModule {
 };
 exports.AuthModule = AuthModule;
 exports.AuthModule = AuthModule = __decorate([
     (0, common_1.Module)({
         imports: [
-            config_1.ConfigModule,
-            notification_module_1.NotificationModule,
-            passport_1.PassportModule,
-            jwt_1.JwtModule.registerAsync({
-                imports: [config_1.ConfigModule],
-                inject: [config_1.ConfigService],
-                useFactory: (configService) => ({
-                    secret: configService.get('jwt.secret', 'change_me'),
-                    signOptions: {
-                        expiresIn: configService.get('jwt.expiresIn', '1d'),
-                    },
-                }),
-            }),
-            typeorm_1.TypeOrmModule.forFeature([user_entity_1.User, bakery_entity_1.Bakery, bakery_settings_entity_1.BakerySettings]),
+            identity_client_module_1.IdentityClientModule,
+            jwt_1.JwtModule.register({}),
+            typeorm_1.TypeOrmModule.forFeature([bakery_entity_1.Bakery, bakery_settings_entity_1.BakerySettings, location_entity_1.Location]),
         ],
-        controllers: [auth_controller_1.AuthController],
-        providers: [auth_service_1.AuthService, local_auth_guard_1.LocalAuthGuard, local_strategy_1.LocalStrategy, jwt_strategy_1.JwtStrategy],
+        controllers: [auth_controller_1.AuthController, ...(isDevelopment ? [dev_auth_controller_1.DevAuthController] : [])],
+        providers: [auth_service_1.AuthService],
         exports: [auth_service_1.AuthService, jwt_1.JwtModule, typeorm_1.TypeOrmModule],
     })
 ], AuthModule);
