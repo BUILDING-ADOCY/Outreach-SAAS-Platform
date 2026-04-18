@@ -1,6 +1,6 @@
-# Bakestake Backend
+# Bakestack Backend
 
-Bakestake is currently a modular monolith built with NestJS, TypeScript, PostgreSQL, Redis, and TypeORM. Identity, sessions, verification, invites, and security audit concerns are delegated to the separate `bakestake-identity` service.
+Bakestack is currently a modular monolith built with NestJS, TypeScript, PostgreSQL, Redis, and TypeORM. Identity, sessions, verification, invites, and security audit concerns are delegated to the separate `bakestake-identity` service.
 
 ## Current Architecture
 
