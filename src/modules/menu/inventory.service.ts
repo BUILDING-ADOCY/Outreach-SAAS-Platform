@@ -16,7 +16,7 @@ import { ProductVariant } from './entities/product-variant.entity';
 import { Product } from './entities/product.entity';
 import {
   buildProductInventoryView,
-  buildStorefrontProductView,
+  buildCatalogProductView,
 } from './inventory.utils';
 
 @Injectable()
@@ -36,7 +36,7 @@ export class InventoryService {
   async getInventorySummary(bakeryId: string, query: QueryInventoryDto) {
     const products = await this.loadProducts(bakeryId, query);
     const items = products
-      .map((product) => buildStorefrontProductView(product))
+      .map((product) => buildCatalogProductView(product))
       .filter((product) => {
         if (!query.stockStatus) {
           return true;
@@ -249,7 +249,7 @@ export class InventoryService {
       });
 
       return {
-        ...buildStorefrontProductView(product),
+        ...buildCatalogProductView(product),
         inventory: buildProductInventoryView(product, []),
       };
     });

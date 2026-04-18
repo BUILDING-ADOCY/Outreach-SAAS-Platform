@@ -20,6 +20,7 @@ const bakery_service_1 = require("../bakery/bakery.service");
 const idempotent_decorator_1 = require("../../common/decorators/idempotent.decorator");
 const create_public_order_dto_1 = require("./dto/create-public-order.dto");
 const order_service_1 = require("./order.service");
+const order_notes_util_1 = require("./order-notes.util");
 let PublicOrderController = class PublicOrderController {
     constructor(bakeryService, orderService) {
         this.bakeryService = bakeryService;
@@ -33,6 +34,7 @@ let PublicOrderController = class PublicOrderController {
     }
     async getPublicOrder(slug, orderId) {
         const bakery = await this.bakeryService.getActiveBakeryBySlug(slug);
+        const order = await this.orderService.getOrderById(bakery.id, orderId);
         return {
             message: 'Public storefront order fetched successfully',
             data: {
@@ -46,7 +48,10 @@ let PublicOrderController = class PublicOrderController {
                     allowCashOnDelivery: bakery.settings?.allowCashOnDelivery ?? false,
                     defaultPaymentProvider: bakery.settings?.defaultPaymentProvider ?? null,
                 },
-                order: await this.orderService.getOrderById(bakery.id, orderId),
+                order: {
+                    ...order,
+                    notes: (0, order_notes_util_1.sanitizeOrderNotesForPublic)(order.notes),
+                },
             },
         };
     }

@@ -20,7 +20,7 @@ import { Category } from './entities/category.entity';
 import { InventoryMovement } from './entities/inventory-movement.entity';
 import { ProductVariant } from './entities/product-variant.entity';
 import { Product } from './entities/product.entity';
-import { buildStorefrontProductView } from './inventory.utils';
+import { buildCatalogProductView } from './inventory.utils';
 
 @Injectable()
 export class MenuService {
@@ -711,15 +711,15 @@ export class MenuService {
       available: undefined,
       published: true,
     });
-    const storefrontProducts = products
+    const catalogProducts = products
       .filter((product) => product.category?.isActive)
       .map((product) => {
-        const storefrontProduct = buildStorefrontProductView(product);
+        const catalogProduct = buildCatalogProductView(product);
 
         return {
-          ...storefrontProduct,
+          ...catalogProduct,
           pricing: {
-            ...storefrontProduct.pricing,
+            ...catalogProduct.pricing,
             currency: bakery.settings?.currency ?? 'USD',
           },
         };
@@ -749,7 +749,7 @@ export class MenuService {
         taxRate: bakery.settings?.taxRate ?? 0,
       },
       categories,
-      products: storefrontProducts,
+      products: catalogProducts,
     };
   }
 
@@ -761,7 +761,7 @@ export class MenuService {
 
     return {
       categories,
-      products: products.map((product) => buildStorefrontProductView(product)),
+      products: products.map((product) => buildCatalogProductView(product)),
     };
   }
 

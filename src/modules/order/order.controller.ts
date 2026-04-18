@@ -32,6 +32,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { CancelOrderDto } from './dto/cancel-order.dto';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { ListOrdersDto } from './dto/list-orders.dto';
+import { AddInternalOrderNoteDto } from './dto/add-internal-order-note.dto';
 import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
 import { OrderService } from './order.service';
 
@@ -189,6 +190,36 @@ export class OrderController {
     return {
       message: 'Order cancelled successfully',
       data: await this.orderService.cancelOrder(
+        bakeryId,
+        orderId,
+        dto,
+        actorIdentityUserId,
+        request.correlationId,
+      ),
+    };
+  }
+
+  @ApiOperation({
+    summary: 'Add an internal CRM note to an order',
+  })
+  @Post(':id/internal-notes')
+  @ApiParam({
+    name: 'id',
+    description: 'Order id',
+    format: 'uuid',
+  })
+  @ApiBody({ type: AddInternalOrderNoteDto })
+  @ApiOkResponse({ description: 'Internal order note added successfully.' })
+  async addInternalOrderNote(
+    @CurrentBakery() bakeryId: string,
+    @CurrentUser('identityUserId') actorIdentityUserId: string,
+    @Param('id') orderId: string,
+    @Body() dto: AddInternalOrderNoteDto,
+    @Req() request: { correlationId?: string },
+  ) {
+    return {
+      message: 'Internal order note added successfully',
+      data: await this.orderService.addInternalOrderNote(
         bakeryId,
         orderId,
         dto,

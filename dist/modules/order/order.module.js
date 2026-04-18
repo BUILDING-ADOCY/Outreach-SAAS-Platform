@@ -20,7 +20,6 @@ const product_entity_1 = require("../menu/entities/product.entity");
 const notification_module_1 = require("../notification/notification.module");
 const outbox_module_1 = require("../outbox/outbox.module");
 const order_controller_1 = require("./order.controller");
-const public_order_controller_1 = require("./public-order.controller");
 const order_service_1 = require("./order.service");
 const order_event_entity_1 = require("./entities/order-event.entity");
 const order_item_entity_1 = require("./entities/order-item.entity");
@@ -47,7 +46,7 @@ exports.OrderModule = OrderModule = __decorate([
                 location_entity_1.Location,
             ]),
         ],
-        controllers: [order_controller_1.OrderController, public_order_controller_1.PublicOrderController],
+        controllers: [order_controller_1.OrderController],
         providers: [order_service_1.OrderService],
         exports: [order_service_1.OrderService, typeorm_1.TypeOrmModule],
     })

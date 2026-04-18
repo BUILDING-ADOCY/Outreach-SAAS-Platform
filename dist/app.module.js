@@ -33,6 +33,7 @@ const customer_module_1 = require("./modules/customer/customer.module");
 const health_module_1 = require("./modules/health/health.module");
 const identity_client_module_1 = require("./modules/identity-client/identity-client.module");
 const idempotency_module_1 = require("./modules/idempotency/idempotency.module");
+const inventory_intelligence_module_1 = require("./modules/inventory-intelligence/inventory-intelligence.module");
 const location_module_1 = require("./modules/location/location.module");
 const media_module_1 = require("./modules/media/media.module");
 const menu_module_1 = require("./modules/menu/menu.module");
@@ -41,8 +42,8 @@ const observability_module_1 = require("./modules/observability/observability.mo
 const order_module_1 = require("./modules/order/order.module");
 const outreach_module_1 = require("./modules/outreach/outreach.module");
 const payment_module_1 = require("./modules/payment/payment.module");
-const cart_module_1 = require("./modules/cart/cart.module");
 const pos_module_1 = require("./modules/pos/pos.module");
+const promotion_module_1 = require("./modules/promotion/promotion.module");
 const outbox_module_1 = require("./modules/outbox/outbox.module");
 let AppModule = class AppModule {
     configure(consumer) {
@@ -91,10 +92,10 @@ exports.AppModule = AppModule = __decorate([
             analytics_module_1.AnalyticsModule,
             auth_module_1.AuthModule,
             bakery_module_1.BakeryModule,
-            cart_module_1.CartModule,
             customer_module_1.CustomerModule,
             health_module_1.HealthModule,
             identity_client_module_1.IdentityClientModule,
+            inventory_intelligence_module_1.InventoryIntelligenceModule,
             location_module_1.LocationModule,
             media_module_1.MediaModule,
             menu_module_1.MenuModule,
@@ -104,6 +105,7 @@ exports.AppModule = AppModule = __decorate([
             outreach_module_1.OutreachModule,
             pos_module_1.PosModule,
             payment_module_1.PaymentModule,
+            promotion_module_1.PromotionModule,
         ],
         providers: [auth_rate_limit_middleware_1.AuthRateLimitMiddleware],
     })

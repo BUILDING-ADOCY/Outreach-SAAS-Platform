@@ -79,7 +79,7 @@ __decorate([
         name: 'published',
         required: false,
         type: Boolean,
-        description: 'Filter by storefront publication status.',
+        description: 'Filter by operational visibility status.',
     }),
     (0, swagger_1.ApiQuery)({
         name: 'available',
@@ -198,7 +198,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], InventoryController.prototype, "adjustVariantInventory", null);
 exports.InventoryController = InventoryController = __decorate([
-    (0, swagger_1.ApiTags)('Menu Inventory'),
+    (0, swagger_1.ApiTags)('Inventory'),
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, bakery_guard_1.BakeryGuard, roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(user_role_enum_1.UserRole.OWNER, user_role_enum_1.UserRole.ADMIN, user_role_enum_1.UserRole.STAFF),

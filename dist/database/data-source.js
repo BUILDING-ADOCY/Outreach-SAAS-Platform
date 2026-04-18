@@ -9,6 +9,8 @@ const _1715800000000_InventoryPricingEnhancements_1 = require("./migrations/1715
 const _1715900000000_IdentityDelegationIntegration_1 = require("./migrations/1715900000000-IdentityDelegationIntegration");
 const _1716000000000_OperationalFoundations_1 = require("./migrations/1716000000000-OperationalFoundations");
 const _1716100000000_RuntimeSchemaAlignment_1 = require("./migrations/1716100000000-RuntimeSchemaAlignment");
+const _1716200000000_PromotionsModule_1 = require("./migrations/1716200000000-PromotionsModule");
+const _1716300000000_InventoryIntelligencePlatform_1 = require("./migrations/1716300000000-InventoryIntelligencePlatform");
 const AppDataSource = new typeorm_1.DataSource({
     type: 'postgres',
     host: process.env.DATABASE_HOST ?? 'localhost',
@@ -24,6 +26,8 @@ const AppDataSource = new typeorm_1.DataSource({
         _1715900000000_IdentityDelegationIntegration_1.IdentityDelegationIntegration1715900000000,
         _1716000000000_OperationalFoundations_1.OperationalFoundations1716000000000,
         _1716100000000_RuntimeSchemaAlignment_1.RuntimeSchemaAlignment1716100000000,
+        _1716200000000_PromotionsModule_1.PromotionsModule1716200000000,
+        _1716300000000_InventoryIntelligencePlatform_1.InventoryIntelligencePlatform1716300000000,
     ],
     synchronize: false,
     logging: process.env.NODE_ENV === 'development',

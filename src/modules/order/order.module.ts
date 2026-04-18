@@ -11,7 +11,6 @@ import { Product } from '../menu/entities/product.entity';
 import { NotificationModule } from '../notification/notification.module';
 import { OutboxModule } from '../outbox/outbox.module';
 import { OrderController } from './order.controller';
-import { PublicOrderController } from './public-order.controller';
 import { OrderService } from './order.service';
 import { OrderEvent } from './entities/order-event.entity';
 import { OrderItem } from './entities/order-item.entity';
@@ -35,7 +34,7 @@ import { Order } from './entities/order.entity';
       Location,
     ]),
   ],
-  controllers: [OrderController, PublicOrderController],
+  controllers: [OrderController],
   providers: [OrderService],
   exports: [OrderService, TypeOrmModule],
 })

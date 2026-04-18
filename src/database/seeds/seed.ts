@@ -68,7 +68,7 @@ async function seed(): Promise<void> {
   await locationRepository.save(
     locationRepository.create({
       bakeryId: bakery.id,
-      name: 'Main Street Storefront',
+      name: 'Main Street Branch',
       slug: 'main-street',
       addressLine1: '42 Main Street',
       city: 'Austin',

@@ -8,12 +8,22 @@ import { BakeryIdentityMember } from '../modules/identity-client/entities/bakery
 import { IdempotencyKeyRecord } from '../modules/idempotency/entities/idempotency-key.entity';
 import { Location } from '../modules/location/entities/location.entity';
 import { Media } from '../modules/media/entities/media.entity';
+import { InventoryStagingTransaction } from '../modules/inventory-intelligence/entities/inventory-staging-transaction.entity';
+import { InventoryUploadError } from '../modules/inventory-intelligence/entities/inventory-upload-error.entity';
+import { InventoryUploadFile } from '../modules/inventory-intelligence/entities/inventory-upload-file.entity';
+import { InventoryUploadMapping } from '../modules/inventory-intelligence/entities/inventory-upload-mapping.entity';
+import { InventoryUploadRow } from '../modules/inventory-intelligence/entities/inventory-upload-row.entity';
+import { InventoryUpload } from '../modules/inventory-intelligence/entities/inventory-upload.entity';
+import { StockBatch } from '../modules/inventory-intelligence/entities/stock-batch.entity';
+import { StockThreshold } from '../modules/inventory-intelligence/entities/stock-threshold.entity';
 import { Category } from '../modules/menu/entities/category.entity';
 import { InventoryMovement } from '../modules/menu/entities/inventory-movement.entity';
 import { InventoryStock } from '../modules/menu/entities/inventory-stock.entity';
 import { ProductLocationAvailability } from '../modules/menu/entities/product-location-availability.entity';
 import { ProductVariant } from '../modules/menu/entities/product-variant.entity';
 import { Product } from '../modules/menu/entities/product.entity';
+import { AppNotification } from '../modules/notification/entities/app-notification.entity';
+import { NotificationDelivery } from '../modules/notification/entities/notification-delivery.entity';
 import { OrderItem } from '../modules/order/entities/order-item.entity';
 import { OrderEvent } from '../modules/order/entities/order-event.entity';
 import { Order } from '../modules/order/entities/order.entity';
@@ -37,12 +47,22 @@ export const DATABASE_ENTITIES = [
   AuditLog,
   BakeryIdentityMember,
   Location,
+  InventoryUpload,
+  InventoryUploadFile,
+  InventoryUploadRow,
+  InventoryUploadError,
+  InventoryUploadMapping,
+  InventoryStagingTransaction,
+  StockBatch,
+  StockThreshold,
   Category,
   Product,
   ProductVariant,
   InventoryMovement,
   InventoryStock,
   ProductLocationAvailability,
+  AppNotification,
+  NotificationDelivery,
   Customer,
   Cart,
   CartItem,

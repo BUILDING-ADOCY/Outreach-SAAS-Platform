@@ -29,6 +29,7 @@ const roles_guard_1 = require("../../common/guards/roles.guard");
 const cancel_order_dto_1 = require("./dto/cancel-order.dto");
 const create_order_dto_1 = require("./dto/create-order.dto");
 const list_orders_dto_1 = require("./dto/list-orders.dto");
+const add_internal_order_note_dto_1 = require("./dto/add-internal-order-note.dto");
 const update_order_status_dto_1 = require("./dto/update-order-status.dto");
 const order_service_1 = require("./order.service");
 let OrderController = class OrderController {
@@ -66,6 +67,12 @@ let OrderController = class OrderController {
         return {
             message: 'Order cancelled successfully',
             data: await this.orderService.cancelOrder(bakeryId, orderId, dto, actorIdentityUserId, request.correlationId),
+        };
+    }
+    async addInternalOrderNote(bakeryId, actorIdentityUserId, orderId, dto, request) {
+        return {
+            message: 'Internal order note added successfully',
+            data: await this.orderService.addInternalOrderNote(bakeryId, orderId, dto, actorIdentityUserId, request.correlationId),
         };
     }
 };
@@ -199,6 +206,28 @@ __decorate([
     __metadata("design:paramtypes", [String, String, String, cancel_order_dto_1.CancelOrderDto, Object]),
     __metadata("design:returntype", Promise)
 ], OrderController.prototype, "cancelOrder", null);
+__decorate([
+    (0, swagger_1.ApiOperation)({
+        summary: 'Add an internal CRM note to an order',
+    }),
+    (0, common_1.Post)(':id/internal-notes'),
+    (0, swagger_1.ApiParam)({
+        name: 'id',
+        description: 'Order id',
+        format: 'uuid',
+    }),
+    (0, swagger_1.ApiBody)({ type: add_internal_order_note_dto_1.AddInternalOrderNoteDto }),
+    (0, swagger_1.ApiOkResponse)({ description: 'Internal order note added successfully.' }),
+    openapi.ApiResponse({ status: 201 }),
+    __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
+    __param(1, (0, current_user_decorator_1.CurrentUser)('identityUserId')),
+    __param(2, (0, common_1.Param)('id')),
+    __param(3, (0, common_1.Body)()),
+    __param(4, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, String, add_internal_order_note_dto_1.AddInternalOrderNoteDto, Object]),
+    __metadata("design:returntype", Promise)
+], OrderController.prototype, "addInternalOrderNote", null);
 exports.OrderController = OrderController = __decorate([
     (0, swagger_1.ApiTags)('Orders'),
     (0, swagger_1.ApiBearerAuth)(),

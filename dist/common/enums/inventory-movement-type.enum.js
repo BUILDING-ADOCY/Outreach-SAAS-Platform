@@ -6,6 +6,8 @@ var InventoryMovementType;
     InventoryMovementType["INITIAL_STOCK"] = "INITIAL_STOCK";
     InventoryMovementType["RESTOCK"] = "RESTOCK";
     InventoryMovementType["MANUAL_ADJUSTMENT"] = "MANUAL_ADJUSTMENT";
+    InventoryMovementType["TRANSFER_OUT"] = "TRANSFER_OUT";
+    InventoryMovementType["TRANSFER_IN"] = "TRANSFER_IN";
     InventoryMovementType["SALE"] = "SALE";
     InventoryMovementType["ORDER_CANCELLATION"] = "ORDER_CANCELLATION";
     InventoryMovementType["WASTE"] = "WASTE";

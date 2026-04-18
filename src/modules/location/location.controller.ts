@@ -21,35 +21,35 @@ import { CreateLocationDto } from './dto/create-location.dto';
 import { UpdateLocationDto } from './dto/update-location.dto';
 import { LocationService } from './location.service';
 
-@ApiTags('Locations')
-@Controller('locations')
+@ApiTags('Branches')
+@Controller('branches')
 @UseGuards(JwtAuthGuard, BakeryGuard, RolesGuard)
 @Roles(UserRole.OWNER, UserRole.ADMIN, UserRole.STAFF)
 export class LocationController {
   constructor(private readonly locationService: LocationService) {}
 
-  @ApiOkResponse({ description: 'Locations fetched successfully.' })
+  @ApiOkResponse({ description: 'Branches fetched successfully.' })
   @Get()
   async listLocations(@CurrentBakery() bakeryId: string) {
     return {
-      message: 'Locations fetched successfully',
+      message: 'Branches fetched successfully',
       data: await this.locationService.listLocations(bakeryId),
     };
   }
 
-  @ApiOkResponse({ description: 'Location fetched successfully.' })
+  @ApiOkResponse({ description: 'Branch fetched successfully.' })
   @Get(':id')
   async getLocation(
     @CurrentBakery() bakeryId: string,
     @Param('id') locationId: string,
   ) {
     return {
-      message: 'Location fetched successfully',
+      message: 'Branch fetched successfully',
       data: await this.locationService.getLocationById(bakeryId, locationId),
     };
   }
 
-  @ApiCreatedResponse({ description: 'Location created successfully.' })
+  @ApiCreatedResponse({ description: 'Branch created successfully.' })
   @Post()
   async createLocation(
     @CurrentBakery() bakeryId: string,
@@ -58,7 +58,7 @@ export class LocationController {
     @Req() request: { correlationId?: string },
   ) {
     return {
-      message: 'Location created successfully',
+      message: 'Branch created successfully',
       data: await this.locationService.createLocation(
         bakeryId,
         dto,
@@ -68,7 +68,7 @@ export class LocationController {
     };
   }
 
-  @ApiOkResponse({ description: 'Location updated successfully.' })
+  @ApiOkResponse({ description: 'Branch updated successfully.' })
   @Patch(':id')
   async updateLocation(
     @CurrentBakery() bakeryId: string,
@@ -78,7 +78,7 @@ export class LocationController {
     @Req() request: { correlationId?: string },
   ) {
     return {
-      message: 'Location updated successfully',
+      message: 'Branch updated successfully',
       data: await this.locationService.updateLocation(
         bakeryId,
         locationId,
@@ -89,14 +89,14 @@ export class LocationController {
     };
   }
 
-  @ApiOkResponse({ description: 'Location deleted successfully.' })
+  @ApiOkResponse({ description: 'Branch deleted successfully.' })
   @Delete(':id')
   async deleteLocation(
     @CurrentBakery() bakeryId: string,
     @Param('id') locationId: string,
     @CurrentUser('identityUserId') actorIdentityUserId: string | undefined,
     @Req() request: { correlationId?: string },
-  ) {
+    ) {
     await this.locationService.removeLocation(
       bakeryId,
       locationId,
@@ -104,7 +104,7 @@ export class LocationController {
       request.correlationId,
     );
     return {
-      message: 'Location deleted successfully',
+      message: 'Branch deleted successfully',
       data: { id: locationId },
     };
   }

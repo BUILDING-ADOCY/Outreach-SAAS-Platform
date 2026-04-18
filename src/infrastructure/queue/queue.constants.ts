@@ -1,5 +1,6 @@
 export const APP_QUEUE_NAMES = {
   NOTIFICATIONS: 'notifications',
+  INVENTORY_UPLOADS: 'inventory-uploads',
   ANALYTICS: 'analytics-projections',
   POS_SYNC: 'pos-sync',
   WEBHOOKS: 'webhooks',

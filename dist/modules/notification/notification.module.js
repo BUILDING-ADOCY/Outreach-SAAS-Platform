@@ -8,7 +8,11 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.NotificationModule = void 0;
 const common_1 = require("@nestjs/common");
+const typeorm_1 = require("@nestjs/typeorm");
 const queue_module_1 = require("../../infrastructure/queue/queue.module");
+const notification_controller_1 = require("./notification.controller");
+const app_notification_entity_1 = require("./entities/app-notification.entity");
+const notification_delivery_entity_1 = require("./entities/notification-delivery.entity");
 const console_notification_provider_1 = require("./providers/console-notification.provider");
 const notification_provider_interface_1 = require("./providers/notification-provider.interface");
 const notification_service_1 = require("./notification.service");
@@ -18,7 +22,11 @@ let NotificationModule = class NotificationModule {
 exports.NotificationModule = NotificationModule;
 exports.NotificationModule = NotificationModule = __decorate([
     (0, common_1.Module)({
-        imports: [queue_module_1.QueueModule],
+        imports: [
+            queue_module_1.QueueModule,
+            typeorm_1.TypeOrmModule.forFeature([app_notification_entity_1.AppNotification, notification_delivery_entity_1.NotificationDelivery]),
+        ],
+        controllers: [notification_controller_1.NotificationController],
         providers: [
             notification_service_1.NotificationService,
             notification_worker_service_1.NotificationWorkerService,

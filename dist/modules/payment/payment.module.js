@@ -14,7 +14,6 @@ const bakery_settings_entity_1 = require("../bakery/entities/bakery-settings.ent
 const order_entity_1 = require("../order/entities/order.entity");
 const payment_controller_1 = require("./payment.controller");
 const payment_webhook_controller_1 = require("./payment-webhook.controller");
-const public_payment_controller_1 = require("./public-payment.controller");
 const payment_service_1 = require("./payment.service");
 const payment_entity_1 = require("./entities/payment.entity");
 const payment_webhook_event_entity_1 = require("./entities/payment-webhook-event.entity");
@@ -37,11 +36,7 @@ exports.PaymentModule = PaymentModule = __decorate([
                 bakery_settings_entity_1.BakerySettings,
             ]),
         ],
-        controllers: [
-            payment_controller_1.PaymentController,
-            payment_webhook_controller_1.PaymentWebhookController,
-            public_payment_controller_1.PublicPaymentController,
-        ],
+        controllers: [payment_controller_1.PaymentController, payment_webhook_controller_1.PaymentWebhookController],
         providers: [payment_service_1.PaymentService, stripe_strategy_1.StripeStrategy, square_strategy_1.SquareStrategy, razorpay_strategy_1.RazorpayStrategy],
         exports: [payment_service_1.PaymentService, typeorm_1.TypeOrmModule],
     })

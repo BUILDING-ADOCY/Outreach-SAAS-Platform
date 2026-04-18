@@ -36,5 +36,10 @@ exports.default = () => ({
         payments: {
             stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? '',
         },
+        media: {
+            uploadDir: process.env.MEDIA_UPLOAD_DIR ?? 'storage/media',
+            publicPath: process.env.MEDIA_PUBLIC_PATH ?? '/uploads',
+            maxUploadSizeBytes: parseInt(process.env.MEDIA_MAX_UPLOAD_SIZE_BYTES ?? '10485760', 10),
+        },
     },
 });

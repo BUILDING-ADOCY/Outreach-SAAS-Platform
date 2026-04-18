@@ -40,52 +40,6 @@ import { MenuService } from './menu.service';
 export class ProductController {
   constructor(private readonly menuService: MenuService) {}
 
-  @ApiOperation({
-    summary: 'Get a public menu by bakery slug',
-    description:
-      'Returns menu products for storefront use without authentication.',
-  })
-  @Get('public/:slug')
-  @ApiParam({
-    name: 'slug',
-    description: 'Bakery slug',
-    example: 'sweet-crumbs-bakery',
-  })
-  @ApiQuery({
-    name: 'categoryId',
-    required: false,
-    type: String,
-    description: 'Filter by category id.',
-  })
-  @ApiQuery({
-    name: 'featured',
-    required: false,
-    type: Boolean,
-    description: 'Filter only featured products.',
-  })
-  @ApiQuery({
-    name: 'available',
-    required: false,
-    type: Boolean,
-    description: 'Filter only orderable products for storefront sale.',
-  })
-  @ApiQuery({
-    name: 'search',
-    required: false,
-    type: String,
-    description: 'Search products by name or SKU.',
-  })
-  @ApiOkResponse({ description: 'Public menu fetched successfully.' })
-  async getPublicMenu(
-    @Param('slug') slug: string,
-    @Query() query: QueryProductsDto,
-  ) {
-    return {
-      message: 'Public menu fetched successfully',
-      data: await this.menuService.getPublicMenu(slug, query),
-    };
-  }
-
   @UseGuards(JwtAuthGuard, BakeryGuard, RolesGuard)
   @Roles(UserRole.OWNER, UserRole.ADMIN, UserRole.STAFF)
   @ApiBearerAuth()
@@ -115,7 +69,7 @@ export class ProductController {
     name: 'published',
     required: false,
     type: Boolean,
-    description: 'Filter by storefront publication status.',
+    description: 'Filter by operational visibility status.',
   })
   @ApiQuery({
     name: 'search',
@@ -187,7 +141,7 @@ export class ProductController {
     name: 'published',
     required: false,
     type: Boolean,
-    description: 'Filter by storefront publication status.',
+    description: 'Filter by operational visibility status.',
   })
   @ApiQuery({
     name: 'search',

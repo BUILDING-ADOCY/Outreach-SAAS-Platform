@@ -26,7 +26,7 @@ let NotificationWorkerService = class NotificationWorkerService {
             return;
         }
         this.queueService.createWorker(queue_constants_1.APP_QUEUE_NAMES.NOTIFICATIONS, async (job) => {
-            await this.notificationService.deliver(job.data.message);
+            await this.notificationService.deliver(job.data.message, job.data.deliveryId);
         }, 3);
     }
 };

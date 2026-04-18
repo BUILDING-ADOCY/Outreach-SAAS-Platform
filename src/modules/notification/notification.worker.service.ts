@@ -7,6 +7,7 @@ import { NotificationMessage } from './providers/notification-provider.interface
 import { NotificationService } from './notification.service';
 
 type NotificationJob = {
+  deliveryId?: string;
   message: NotificationMessage;
 };
 
@@ -26,7 +27,10 @@ export class NotificationWorkerService implements OnModuleInit {
     this.queueService.createWorker(
       APP_QUEUE_NAMES.NOTIFICATIONS,
       async (job: Job<NotificationJob>) => {
-        await this.notificationService.deliver(job.data.message);
+        await this.notificationService.deliver(
+          job.data.message,
+          job.data.deliveryId,
+        );
       },
       3,
     );

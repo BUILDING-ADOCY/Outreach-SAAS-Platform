@@ -5,7 +5,6 @@ import { BakerySettings } from '../bakery/entities/bakery-settings.entity';
 import { Order } from '../order/entities/order.entity';
 import { PaymentController } from './payment.controller';
 import { PaymentWebhookController } from './payment-webhook.controller';
-import { PublicPaymentController } from './public-payment.controller';
 import { PaymentService } from './payment.service';
 import { Payment } from './entities/payment.entity';
 import { PaymentWebhookEvent } from './entities/payment-webhook-event.entity';
@@ -25,11 +24,7 @@ import { StripeStrategy } from './strategies/stripe.strategy';
       BakerySettings,
     ]),
   ],
-  controllers: [
-    PaymentController,
-    PaymentWebhookController,
-    PublicPaymentController,
-  ],
+  controllers: [PaymentController, PaymentWebhookController],
   providers: [PaymentService, StripeStrategy, SquareStrategy, RazorpayStrategy],
   exports: [PaymentService, TypeOrmModule],
 })

@@ -26,6 +26,7 @@ import { CustomerModule } from './modules/customer/customer.module';
 import { HealthModule } from './modules/health/health.module';
 import { IdentityClientModule } from './modules/identity-client/identity-client.module';
 import { IdempotencyModule } from './modules/idempotency/idempotency.module';
+import { InventoryIntelligenceModule } from './modules/inventory-intelligence/inventory-intelligence.module';
 import { LocationModule } from './modules/location/location.module';
 import { MediaModule } from './modules/media/media.module';
 import { MenuModule } from './modules/menu/menu.module';
@@ -34,8 +35,8 @@ import { ObservabilityModule } from './modules/observability/observability.modul
 import { OrderModule } from './modules/order/order.module';
 import { OutreachModule } from './modules/outreach/outreach.module';
 import { PaymentModule } from './modules/payment/payment.module';
-import { CartModule } from './modules/cart/cart.module';
 import { PosModule } from './modules/pos/pos.module';
+import { PromotionModule } from './modules/promotion/promotion.module';
 import { OutboxModule } from './modules/outbox/outbox.module';
 
 @Module({
@@ -73,10 +74,10 @@ import { OutboxModule } from './modules/outbox/outbox.module';
     AnalyticsModule,
     AuthModule,
     BakeryModule,
-    CartModule,
     CustomerModule,
     HealthModule,
     IdentityClientModule,
+    InventoryIntelligenceModule,
     LocationModule,
     MediaModule,
     MenuModule,
@@ -86,6 +87,7 @@ import { OutboxModule } from './modules/outbox/outbox.module';
     OutreachModule,
     PosModule,
     PaymentModule,
+    PromotionModule,
   ],
   providers: [AuthRateLimitMiddleware],
 })

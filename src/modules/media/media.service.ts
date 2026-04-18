@@ -1,8 +1,15 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import type { Express } from 'express';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateMediaDto } from './dto/create-media.dto';
 import { QueryMediaDto } from './dto/query-media.dto';
+import { UploadMediaDto } from './dto/upload-media.dto';
 import { UpdateMediaDto } from './dto/update-media.dto';
 import { Media } from './entities/media.entity';
 import {
@@ -33,6 +40,45 @@ export class MediaService {
         mimeType: dto.mimeType.trim(),
         size: dto.size,
         url: this.storageAdapter.normalizeUrl(dto.url),
+        altText: dto.altText?.trim() ?? null,
+      }),
+    );
+  }
+
+  async uploadMedia(
+    bakeryId: string,
+    uploadedBy: string,
+    file: Express.Multer.File | undefined,
+    dto: UploadMediaDto,
+    publicBaseUrl?: string | null,
+  ): Promise<Media> {
+    if (!file) {
+      throw new BadRequestException('Media file is required');
+    }
+
+    if (!file.mimetype?.startsWith('image/')) {
+      throw new BadRequestException('Only image uploads are supported');
+    }
+
+    if (!file.buffer?.length) {
+      throw new BadRequestException('Uploaded media file is empty');
+    }
+
+    const storedMedia = await this.storageAdapter.storeUploadedFile({
+      bakeryId,
+      file,
+      publicBaseUrl,
+    });
+
+    return this.mediaRepository.save(
+      this.mediaRepository.create({
+        bakeryId,
+        uploadedBy,
+        fileName: storedMedia.fileName,
+        originalName: file.originalname.trim() || storedMedia.fileName,
+        mimeType: file.mimetype.trim(),
+        size: file.size,
+        url: storedMedia.url,
         altText: dto.altText?.trim() ?? null,
       }),
     );
@@ -88,7 +134,8 @@ export class MediaService {
   }
 
   async removeMedia(bakeryId: string, mediaId: string): Promise<void> {
-    await this.getMediaById(bakeryId, mediaId);
+    const media = await this.getMediaById(bakeryId, mediaId);
+    await this.storageAdapter.removeStoredFile(media.url);
     await this.mediaRepository.softDelete({
       id: mediaId,
       bakeryId,

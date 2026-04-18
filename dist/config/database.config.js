@@ -10,12 +10,22 @@ const bakery_identity_member_entity_1 = require("../modules/identity-client/enti
 const idempotency_key_entity_1 = require("../modules/idempotency/entities/idempotency-key.entity");
 const location_entity_1 = require("../modules/location/entities/location.entity");
 const media_entity_1 = require("../modules/media/entities/media.entity");
+const inventory_staging_transaction_entity_1 = require("../modules/inventory-intelligence/entities/inventory-staging-transaction.entity");
+const inventory_upload_error_entity_1 = require("../modules/inventory-intelligence/entities/inventory-upload-error.entity");
+const inventory_upload_file_entity_1 = require("../modules/inventory-intelligence/entities/inventory-upload-file.entity");
+const inventory_upload_mapping_entity_1 = require("../modules/inventory-intelligence/entities/inventory-upload-mapping.entity");
+const inventory_upload_row_entity_1 = require("../modules/inventory-intelligence/entities/inventory-upload-row.entity");
+const inventory_upload_entity_1 = require("../modules/inventory-intelligence/entities/inventory-upload.entity");
+const stock_batch_entity_1 = require("../modules/inventory-intelligence/entities/stock-batch.entity");
+const stock_threshold_entity_1 = require("../modules/inventory-intelligence/entities/stock-threshold.entity");
 const category_entity_1 = require("../modules/menu/entities/category.entity");
 const inventory_movement_entity_1 = require("../modules/menu/entities/inventory-movement.entity");
 const inventory_stock_entity_1 = require("../modules/menu/entities/inventory-stock.entity");
 const product_location_availability_entity_1 = require("../modules/menu/entities/product-location-availability.entity");
 const product_variant_entity_1 = require("../modules/menu/entities/product-variant.entity");
 const product_entity_1 = require("../modules/menu/entities/product.entity");
+const app_notification_entity_1 = require("../modules/notification/entities/app-notification.entity");
+const notification_delivery_entity_1 = require("../modules/notification/entities/notification-delivery.entity");
 const order_item_entity_1 = require("../modules/order/entities/order-item.entity");
 const order_event_entity_1 = require("../modules/order/entities/order-event.entity");
 const order_entity_1 = require("../modules/order/entities/order.entity");
@@ -38,12 +48,22 @@ exports.DATABASE_ENTITIES = [
     audit_log_entity_1.AuditLog,
     bakery_identity_member_entity_1.BakeryIdentityMember,
     location_entity_1.Location,
+    inventory_upload_entity_1.InventoryUpload,
+    inventory_upload_file_entity_1.InventoryUploadFile,
+    inventory_upload_row_entity_1.InventoryUploadRow,
+    inventory_upload_error_entity_1.InventoryUploadError,
+    inventory_upload_mapping_entity_1.InventoryUploadMapping,
+    inventory_staging_transaction_entity_1.InventoryStagingTransaction,
+    stock_batch_entity_1.StockBatch,
+    stock_threshold_entity_1.StockThreshold,
     category_entity_1.Category,
     product_entity_1.Product,
     product_variant_entity_1.ProductVariant,
     inventory_movement_entity_1.InventoryMovement,
     inventory_stock_entity_1.InventoryStock,
     product_location_availability_entity_1.ProductLocationAvailability,
+    app_notification_entity_1.AppNotification,
+    notification_delivery_entity_1.NotificationDelivery,
     customer_entity_1.Customer,
     cart_entity_1.Cart,
     cart_item_entity_1.CartItem,

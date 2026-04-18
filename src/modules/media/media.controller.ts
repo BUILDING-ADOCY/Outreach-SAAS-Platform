@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -7,11 +8,16 @@ import {
   Patch,
   Post,
   Query,
+  Req,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
   ApiBody,
+  ApiConsumes,
   ApiCreatedResponse,
   ApiOkResponse,
   ApiOperation,
@@ -19,6 +25,8 @@ import {
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
+import type { Express } from 'express';
+import { memoryStorage } from 'multer';
 import { CurrentBakery } from '../../common/decorators/current-bakery.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -28,6 +36,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { CreateMediaDto } from './dto/create-media.dto';
 import { QueryMediaDto } from './dto/query-media.dto';
+import { UploadMediaDto } from './dto/upload-media.dto';
 import { UpdateMediaDto } from './dto/update-media.dto';
 import { MediaService } from './media.service';
 
@@ -38,6 +47,52 @@ import { MediaService } from './media.service';
 @Controller('media')
 export class MediaController {
   constructor(private readonly mediaService: MediaService) {}
+
+  @ApiOperation({
+    summary: 'Upload a media asset file',
+  })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: UploadMediaDto })
+  @ApiCreatedResponse({ description: 'Media asset uploaded successfully.' })
+  @Post('upload')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: memoryStorage(),
+    }),
+  )
+  async uploadMedia(
+    @CurrentBakery() bakeryId: string,
+    @CurrentUser('id') uploadedBy: string,
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @Body() dto: UploadMediaDto,
+    @Req()
+    request: {
+      headers: Record<string, string | string[] | undefined>;
+    },
+  ) {
+    const hostHeader = request.headers.host;
+
+    if (!hostHeader) {
+      throw new BadRequestException('Request host header is required');
+    }
+
+    const forwardedProtocol = request.headers['x-forwarded-proto'];
+    const protocolHeader = Array.isArray(forwardedProtocol)
+      ? forwardedProtocol[0]
+      : forwardedProtocol;
+    const protocol = protocolHeader?.split(',')[0]?.trim() || 'http';
+
+    return {
+      message: 'Media asset uploaded successfully',
+      data: await this.mediaService.uploadMedia(
+        bakeryId,
+        uploadedBy,
+        file,
+        dto,
+        `${protocol}://${hostHeader}`,
+      ),
+    };
+  }
 
   @ApiOperation({
     summary: 'Create a media asset record',

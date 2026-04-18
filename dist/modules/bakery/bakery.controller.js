@@ -67,24 +67,6 @@ let BakeryController = class BakeryController {
             data: await this.bakeryService.acceptTerms(bakeryId, identityUserId, request.correlationId),
         };
     }
-    async getPublishEligibility(bakeryId, request) {
-        return {
-            message: 'Bakery publish eligibility fetched successfully',
-            data: await this.bakeryService.getPublishEligibility(bakeryId, request.correlationId),
-        };
-    }
-    async publishBakery(bakeryId, identityUserId, request) {
-        return {
-            message: 'Bakery storefront published successfully',
-            data: await this.bakeryService.publishBakery(bakeryId, identityUserId, request.correlationId),
-        };
-    }
-    async unpublishBakery(bakeryId, identityUserId, request) {
-        return {
-            message: 'Bakery storefront unpublished successfully',
-            data: await this.bakeryService.unpublishBakery(bakeryId, identityUserId, request.correlationId),
-        };
-    }
 };
 exports.BakeryController = BakeryController;
 __decorate([
@@ -197,52 +179,6 @@ __decorate([
     __metadata("design:paramtypes", [String, String, Object]),
     __metadata("design:returntype", Promise)
 ], BakeryController.prototype, "acceptTerms", null);
-__decorate([
-    (0, roles_decorator_1.Roles)(user_role_enum_1.UserRole.OWNER, user_role_enum_1.UserRole.ADMIN),
-    (0, swagger_1.ApiOperation)({
-        summary: 'Get storefront publish eligibility',
-    }),
-    (0, common_1.Get)('publish-eligibility'),
-    (0, swagger_1.ApiOkResponse)({
-        description: 'Bakery publish eligibility returned successfully.',
-    }),
-    openapi.ApiResponse({ status: 200 }),
-    __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
-    __param(1, (0, common_1.Req)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object]),
-    __metadata("design:returntype", Promise)
-], BakeryController.prototype, "getPublishEligibility", null);
-__decorate([
-    (0, roles_decorator_1.Roles)(user_role_enum_1.UserRole.OWNER, user_role_enum_1.UserRole.ADMIN),
-    (0, swagger_1.ApiOperation)({
-        summary: 'Publish the bakery storefront',
-    }),
-    (0, common_1.Post)('publish'),
-    (0, swagger_1.ApiOkResponse)({ description: 'Bakery storefront published successfully.' }),
-    openapi.ApiResponse({ status: 201 }),
-    __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
-    __param(1, (0, current_user_decorator_1.CurrentUser)('identityUserId')),
-    __param(2, (0, common_1.Req)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, Object]),
-    __metadata("design:returntype", Promise)
-], BakeryController.prototype, "publishBakery", null);
-__decorate([
-    (0, roles_decorator_1.Roles)(user_role_enum_1.UserRole.OWNER, user_role_enum_1.UserRole.ADMIN),
-    (0, swagger_1.ApiOperation)({
-        summary: 'Unpublish the bakery storefront',
-    }),
-    (0, common_1.Post)('unpublish'),
-    (0, swagger_1.ApiOkResponse)({ description: 'Bakery storefront unpublished successfully.' }),
-    openapi.ApiResponse({ status: 201 }),
-    __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
-    __param(1, (0, current_user_decorator_1.CurrentUser)('identityUserId')),
-    __param(2, (0, common_1.Req)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, Object]),
-    __metadata("design:returntype", Promise)
-], BakeryController.prototype, "unpublishBakery", null);
 exports.BakeryController = BakeryController = __decorate([
     (0, swagger_1.ApiTags)('Bakery'),
     (0, swagger_1.ApiBearerAuth)(),

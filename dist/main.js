@@ -3,6 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
+const fs_1 = require("fs");
 const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 const core_1 = require("@nestjs/core");
@@ -10,11 +11,13 @@ const swagger_1 = require("@nestjs/swagger");
 const compression_1 = __importDefault(require("compression"));
 const express_1 = require("express");
 const helmet_1 = __importDefault(require("helmet"));
+const path_1 = require("path");
 const app_module_1 = require("./app.module");
 const http_exception_filter_1 = require("./common/filters/http-exception.filter");
 const logging_interceptor_1 = require("./common/interceptors/logging.interceptor");
 const transform_interceptor_1 = require("./common/interceptors/transform.interceptor");
 const validation_pipe_1 = require("./common/pipes/validation.pipe");
+const media_path_util_1 = require("./modules/media/media-path.util");
 async function bootstrap() {
     const app = await core_1.NestFactory.create(app_module_1.AppModule, {
         bufferLogs: true,
@@ -29,6 +32,8 @@ async function bootstrap() {
     const publicAppUrl = configService.get('app.publicAppUrl', null);
     const swaggerEnabled = configService.get('app.swaggerEnabled', true);
     const requestBodyLimit = configService.get('app.requestBodyLimit', '1mb');
+    const mediaUploadDir = configService.get('app.media.uploadDir', 'storage/media');
+    const mediaPublicPath = (0, media_path_util_1.normalizeMediaPublicPath)(configService.get('app.media.publicPath', '/uploads'));
     const helmetEnabled = configService.get('app.helmetEnabled', true);
     const compressionEnabled = configService.get('app.compressionEnabled', true);
     const requestLoggingEnabled = configService.get('app.requestLoggingEnabled', true);
@@ -41,6 +46,11 @@ async function bootstrap() {
         expressApp.set('trust proxy', trustProxy);
     }
     expressApp.disable('x-powered-by');
+    const resolvedMediaUploadDir = (0, path_1.resolve)(process.cwd(), mediaUploadDir);
+    (0, fs_1.mkdirSync)(resolvedMediaUploadDir, { recursive: true });
+    app.useStaticAssets(resolvedMediaUploadDir, {
+        prefix: `${mediaPublicPath}/`,
+    });
     app.use((0, express_1.json)({
         limit: requestBodyLimit,
         verify: (request, _response, buffer) => {

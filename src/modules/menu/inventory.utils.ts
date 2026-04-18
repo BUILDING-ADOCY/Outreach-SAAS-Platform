@@ -179,7 +179,7 @@ export const buildProductInventoryView = (
   };
 };
 
-export const buildStorefrontProductView = (product: Product) => {
+export const buildCatalogProductView = (product: Product) => {
   const variants = (product.variants ?? []).map((variant) =>
     buildVariantInventoryView(variant),
   );

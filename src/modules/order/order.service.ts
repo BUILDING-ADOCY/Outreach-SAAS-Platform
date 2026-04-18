@@ -28,12 +28,14 @@ import {
   CreatePublicOrderDto,
   PublicOrderCustomerDto,
 } from './dto/create-public-order.dto';
+import { AddInternalOrderNoteDto } from './dto/add-internal-order-note.dto';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { ListOrdersDto } from './dto/list-orders.dto';
 import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
 import { OrderEvent } from './entities/order-event.entity';
 import { OrderItem } from './entities/order-item.entity';
 import { Order } from './entities/order.entity';
+import { appendInternalOrderNote } from './order-notes.util';
 
 interface PreparedOrderItem {
   productId: string;
@@ -691,6 +693,63 @@ export class OrderService {
         orderId: updatedOrder.id,
         previousStatus,
         status: updatedOrder.status,
+      },
+    });
+
+    return updatedOrder;
+  }
+
+  async addInternalOrderNote(
+    bakeryId: string,
+    orderId: string,
+    dto: AddInternalOrderNoteDto,
+    actorIdentityUserId?: string,
+    correlationId?: string,
+  ): Promise<Order> {
+    const normalizedNote = dto.note.trim();
+
+    if (!normalizedNote) {
+      throw new BadRequestException('Internal note cannot be empty');
+    }
+
+    await this.dataSource.transaction(async (manager) => {
+      const orderRepository = manager.getRepository(Order);
+      const order = await orderRepository
+        .createQueryBuilder('order')
+        .where('order.id = :orderId', {
+          orderId,
+        })
+        .andWhere('order.bakeryId = :bakeryId', {
+          bakeryId,
+        })
+        .andWhere('order.deletedAt IS NULL')
+        .setLock('pessimistic_write')
+        .getOne();
+
+      if (!order) {
+        throw new NotFoundException('Order not found');
+      }
+
+      order.notes = appendInternalOrderNote(
+        order.notes,
+        normalizedNote,
+        actorIdentityUserId,
+      );
+
+      await orderRepository.save(order);
+    });
+
+    const updatedOrder = await this.getOrderById(bakeryId, orderId);
+
+    await this.auditService.record({
+      bakeryId,
+      actorIdentityUserId: actorIdentityUserId ?? null,
+      action: 'order.internal_note.added',
+      entityType: 'order',
+      entityId: updatedOrder.id,
+      correlationId: correlationId ?? null,
+      metadata: {
+        noteLength: normalizedNote.length,
       },
     });
 

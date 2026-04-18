@@ -35,6 +35,32 @@ let MediaService = class MediaService {
             altText: dto.altText?.trim() ?? null,
         }));
     }
+    async uploadMedia(bakeryId, uploadedBy, file, dto, publicBaseUrl) {
+        if (!file) {
+            throw new common_1.BadRequestException('Media file is required');
+        }
+        if (!file.mimetype?.startsWith('image/')) {
+            throw new common_1.BadRequestException('Only image uploads are supported');
+        }
+        if (!file.buffer?.length) {
+            throw new common_1.BadRequestException('Uploaded media file is empty');
+        }
+        const storedMedia = await this.storageAdapter.storeUploadedFile({
+            bakeryId,
+            file,
+            publicBaseUrl,
+        });
+        return this.mediaRepository.save(this.mediaRepository.create({
+            bakeryId,
+            uploadedBy,
+            fileName: storedMedia.fileName,
+            originalName: file.originalname.trim() || storedMedia.fileName,
+            mimeType: file.mimetype.trim(),
+            size: file.size,
+            url: storedMedia.url,
+            altText: dto.altText?.trim() ?? null,
+        }));
+    }
     async listMedia(bakeryId, query) {
         const qb = this.mediaRepository
             .createQueryBuilder('media')
@@ -68,7 +94,8 @@ let MediaService = class MediaService {
         return this.mediaRepository.save(media);
     }
     async removeMedia(bakeryId, mediaId) {
-        await this.getMediaById(bakeryId, mediaId);
+        const media = await this.getMediaById(bakeryId, mediaId);
+        await this.storageAdapter.removeStoredFile(media.url);
         await this.mediaRepository.softDelete({
             id: mediaId,
             bakeryId,

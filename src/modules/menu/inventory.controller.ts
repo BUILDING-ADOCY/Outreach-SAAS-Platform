@@ -32,7 +32,7 @@ import { QueryInventoryMovementsDto } from './dto/query-inventory-movements.dto'
 import { QueryInventoryDto } from './dto/query-inventory.dto';
 import { InventoryService } from './inventory.service';
 
-@ApiTags('Menu Inventory')
+@ApiTags('Inventory')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, BakeryGuard, RolesGuard)
 @Roles(UserRole.OWNER, UserRole.ADMIN, UserRole.STAFF)
@@ -53,7 +53,7 @@ export class InventoryController {
     name: 'published',
     required: false,
     type: Boolean,
-    description: 'Filter by storefront publication status.',
+    description: 'Filter by operational visibility status.',
   })
   @ApiQuery({
     name: 'available',

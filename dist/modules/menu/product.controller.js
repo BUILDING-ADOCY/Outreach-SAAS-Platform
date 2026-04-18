@@ -33,12 +33,6 @@ let ProductController = class ProductController {
     constructor(menuService) {
         this.menuService = menuService;
     }
-    async getPublicMenu(slug, query) {
-        return {
-            message: 'Public menu fetched successfully',
-            data: await this.menuService.getPublicMenu(slug, query),
-        };
-    }
     async getAdminMenu(bakeryId, query) {
         return {
             message: 'Bakery menu fetched successfully',
@@ -98,49 +92,6 @@ let ProductController = class ProductController {
 };
 exports.ProductController = ProductController;
 __decorate([
-    (0, swagger_1.ApiOperation)({
-        summary: 'Get a public menu by bakery slug',
-        description: 'Returns menu products for storefront use without authentication.',
-    }),
-    (0, common_1.Get)('public/:slug'),
-    (0, swagger_1.ApiParam)({
-        name: 'slug',
-        description: 'Bakery slug',
-        example: 'sweet-crumbs-bakery',
-    }),
-    (0, swagger_1.ApiQuery)({
-        name: 'categoryId',
-        required: false,
-        type: String,
-        description: 'Filter by category id.',
-    }),
-    (0, swagger_1.ApiQuery)({
-        name: 'featured',
-        required: false,
-        type: Boolean,
-        description: 'Filter only featured products.',
-    }),
-    (0, swagger_1.ApiQuery)({
-        name: 'available',
-        required: false,
-        type: Boolean,
-        description: 'Filter only orderable products for storefront sale.',
-    }),
-    (0, swagger_1.ApiQuery)({
-        name: 'search',
-        required: false,
-        type: String,
-        description: 'Search products by name or SKU.',
-    }),
-    (0, swagger_1.ApiOkResponse)({ description: 'Public menu fetched successfully.' }),
-    openapi.ApiResponse({ status: 200 }),
-    __param(0, (0, common_1.Param)('slug')),
-    __param(1, (0, common_1.Query)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, query_products_dto_1.QueryProductsDto]),
-    __metadata("design:returntype", Promise)
-], ProductController.prototype, "getPublicMenu", null);
-__decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, bakery_guard_1.BakeryGuard, roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(user_role_enum_1.UserRole.OWNER, user_role_enum_1.UserRole.ADMIN, user_role_enum_1.UserRole.STAFF),
     (0, swagger_1.ApiBearerAuth)(),
@@ -170,7 +121,7 @@ __decorate([
         name: 'published',
         required: false,
         type: Boolean,
-        description: 'Filter by storefront publication status.',
+        description: 'Filter by operational visibility status.',
     }),
     (0, swagger_1.ApiQuery)({
         name: 'search',
@@ -238,7 +189,7 @@ __decorate([
         name: 'published',
         required: false,
         type: Boolean,
-        description: 'Filter by storefront publication status.',
+        description: 'Filter by operational visibility status.',
     }),
     (0, swagger_1.ApiQuery)({
         name: 'search',

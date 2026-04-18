@@ -15,7 +15,9 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.MediaController = void 0;
 const openapi = require("@nestjs/swagger");
 const common_1 = require("@nestjs/common");
+const platform_express_1 = require("@nestjs/platform-express");
 const swagger_1 = require("@nestjs/swagger");
+const multer_1 = require("multer");
 const current_bakery_decorator_1 = require("../../common/decorators/current-bakery.decorator");
 const current_user_decorator_1 = require("../../common/decorators/current-user.decorator");
 const roles_decorator_1 = require("../../common/decorators/roles.decorator");
@@ -25,11 +27,27 @@ const jwt_auth_guard_1 = require("../../common/guards/jwt-auth.guard");
 const roles_guard_1 = require("../../common/guards/roles.guard");
 const create_media_dto_1 = require("./dto/create-media.dto");
 const query_media_dto_1 = require("./dto/query-media.dto");
+const upload_media_dto_1 = require("./dto/upload-media.dto");
 const update_media_dto_1 = require("./dto/update-media.dto");
 const media_service_1 = require("./media.service");
 let MediaController = class MediaController {
     constructor(mediaService) {
         this.mediaService = mediaService;
+    }
+    async uploadMedia(bakeryId, uploadedBy, file, dto, request) {
+        const hostHeader = request.headers.host;
+        if (!hostHeader) {
+            throw new common_1.BadRequestException('Request host header is required');
+        }
+        const forwardedProtocol = request.headers['x-forwarded-proto'];
+        const protocolHeader = Array.isArray(forwardedProtocol)
+            ? forwardedProtocol[0]
+            : forwardedProtocol;
+        const protocol = protocolHeader?.split(',')[0]?.trim() || 'http';
+        return {
+            message: 'Media asset uploaded successfully',
+            data: await this.mediaService.uploadMedia(bakeryId, uploadedBy, file, dto, `${protocol}://${hostHeader}`),
+        };
     }
     async createMedia(bakeryId, uploadedBy, dto) {
         return {
@@ -64,6 +82,27 @@ let MediaController = class MediaController {
     }
 };
 exports.MediaController = MediaController;
+__decorate([
+    (0, swagger_1.ApiOperation)({
+        summary: 'Upload a media asset file',
+    }),
+    (0, swagger_1.ApiConsumes)('multipart/form-data'),
+    (0, swagger_1.ApiBody)({ type: upload_media_dto_1.UploadMediaDto }),
+    (0, swagger_1.ApiCreatedResponse)({ description: 'Media asset uploaded successfully.' }),
+    (0, common_1.Post)('upload'),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file', {
+        storage: (0, multer_1.memoryStorage)(),
+    })),
+    openapi.ApiResponse({ status: 201 }),
+    __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
+    __param(1, (0, current_user_decorator_1.CurrentUser)('id')),
+    __param(2, (0, common_1.UploadedFile)()),
+    __param(3, (0, common_1.Body)()),
+    __param(4, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, Object, upload_media_dto_1.UploadMediaDto, Object]),
+    __metadata("design:returntype", Promise)
+], MediaController.prototype, "uploadMedia", null);
 __decorate([
     (0, swagger_1.ApiOperation)({
         summary: 'Create a media asset record',

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.buildStorefrontProductView = exports.buildProductInventoryView = exports.buildVariantInventoryView = void 0;
+exports.buildCatalogProductView = exports.buildProductInventoryView = exports.buildVariantInventoryView = void 0;
 const inventory_stock_status_enum_1 = require("../../common/enums/inventory-stock-status.enum");
 const toNumber = (value) => value === null || value === undefined ? null : Number(value);
 const roundMoney = (value) => Number(value.toFixed(2));
@@ -109,7 +109,7 @@ const buildProductInventoryView = (product, variants = product.variants ?? []) =
     };
 };
 exports.buildProductInventoryView = buildProductInventoryView;
-const buildStorefrontProductView = (product) => {
+const buildCatalogProductView = (product) => {
     const variants = (product.variants ?? []).map((variant) => (0, exports.buildVariantInventoryView)(variant));
     const inventory = (0, exports.buildProductInventoryView)(product, product.variants ?? []);
     const productPrice = toNumber(product.price) ?? 0;
@@ -138,4 +138,4 @@ const buildStorefrontProductView = (product) => {
         orderable: inventory.orderable,
     };
 };
-exports.buildStorefrontProductView = buildStorefrontProductView;
+exports.buildCatalogProductView = buildCatalogProductView;

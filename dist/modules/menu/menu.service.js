@@ -523,14 +523,14 @@ let MenuService = class MenuService {
             available: undefined,
             published: true,
         });
-        const storefrontProducts = products
+        const catalogProducts = products
             .filter((product) => product.category?.isActive)
             .map((product) => {
-            const storefrontProduct = (0, inventory_utils_1.buildStorefrontProductView)(product);
+            const catalogProduct = (0, inventory_utils_1.buildCatalogProductView)(product);
             return {
-                ...storefrontProduct,
+                ...catalogProduct,
                 pricing: {
-                    ...storefrontProduct.pricing,
+                    ...catalogProduct.pricing,
                     currency: bakery.settings?.currency ?? 'USD',
                 },
             };
@@ -557,7 +557,7 @@ let MenuService = class MenuService {
                 taxRate: bakery.settings?.taxRate ?? 0,
             },
             categories,
-            products: storefrontProducts,
+            products: catalogProducts,
         };
     }
     async getAdminMenu(bakeryId, query) {
@@ -567,7 +567,7 @@ let MenuService = class MenuService {
         ]);
         return {
             categories,
-            products: products.map((product) => (0, inventory_utils_1.buildStorefrontProductView)(product)),
+            products: products.map((product) => (0, inventory_utils_1.buildCatalogProductView)(product)),
         };
     }
     async ensureUniqueProductSlug(bakeryId, slugSeed, productId) {

@@ -34,7 +34,7 @@ let InventoryService = class InventoryService {
     async getInventorySummary(bakeryId, query) {
         const products = await this.loadProducts(bakeryId, query);
         const items = products
-            .map((product) => (0, inventory_utils_1.buildStorefrontProductView)(product))
+            .map((product) => (0, inventory_utils_1.buildCatalogProductView)(product))
             .filter((product) => {
             if (!query.stockStatus) {
                 return true;
@@ -189,7 +189,7 @@ let InventoryService = class InventoryService {
                 metadata: dto.metadata ?? null,
             });
             return {
-                ...(0, inventory_utils_1.buildStorefrontProductView)(product),
+                ...(0, inventory_utils_1.buildCatalogProductView)(product),
                 inventory: (0, inventory_utils_1.buildProductInventoryView)(product, []),
             };
         });

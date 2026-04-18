@@ -7,6 +7,8 @@ import { InventoryPricingEnhancements1715800000000 } from './migrations/17158000
 import { IdentityDelegationIntegration1715900000000 } from './migrations/1715900000000-IdentityDelegationIntegration';
 import { OperationalFoundations1716000000000 } from './migrations/1716000000000-OperationalFoundations';
 import { RuntimeSchemaAlignment1716100000000 } from './migrations/1716100000000-RuntimeSchemaAlignment';
+import { PromotionsModule1716200000000 } from './migrations/1716200000000-PromotionsModule';
+import { InventoryIntelligencePlatform1716300000000 } from './migrations/1716300000000-InventoryIntelligencePlatform';
 
 const AppDataSource = new DataSource({
   type: 'postgres',
@@ -23,6 +25,8 @@ const AppDataSource = new DataSource({
     IdentityDelegationIntegration1715900000000,
     OperationalFoundations1716000000000,
     RuntimeSchemaAlignment1716100000000,
+    PromotionsModule1716200000000,
+    InventoryIntelligencePlatform1716300000000,
   ],
   synchronize: false,
   logging: process.env.NODE_ENV === 'development',

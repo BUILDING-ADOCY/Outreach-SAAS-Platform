@@ -37,6 +37,7 @@ const outbox_service_1 = require("../outbox/outbox.service");
 const order_event_entity_1 = require("./entities/order-event.entity");
 const order_item_entity_1 = require("./entities/order-item.entity");
 const order_entity_1 = require("./entities/order.entity");
+const order_notes_util_1 = require("./order-notes.util");
 let OrderService = class OrderService {
     constructor(dataSource, orderRepository, orderItemRepository, productRepository, productVariantRepository, productLocationRepository, inventoryStockRepository, locationRepository, orderEventRepository, customerRepository, bakerySettingsRepository, bakeryService, notificationService, auditService, observabilityService, outboxService) {
         this.dataSource = dataSource;
@@ -498,6 +499,44 @@ let OrderService = class OrderService {
                 orderId: updatedOrder.id,
                 previousStatus,
                 status: updatedOrder.status,
+            },
+        });
+        return updatedOrder;
+    }
+    async addInternalOrderNote(bakeryId, orderId, dto, actorIdentityUserId, correlationId) {
+        const normalizedNote = dto.note.trim();
+        if (!normalizedNote) {
+            throw new common_1.BadRequestException('Internal note cannot be empty');
+        }
+        await this.dataSource.transaction(async (manager) => {
+            const orderRepository = manager.getRepository(order_entity_1.Order);
+            const order = await orderRepository
+                .createQueryBuilder('order')
+                .where('order.id = :orderId', {
+                orderId,
+            })
+                .andWhere('order.bakeryId = :bakeryId', {
+                bakeryId,
+            })
+                .andWhere('order.deletedAt IS NULL')
+                .setLock('pessimistic_write')
+                .getOne();
+            if (!order) {
+                throw new common_1.NotFoundException('Order not found');
+            }
+            order.notes = (0, order_notes_util_1.appendInternalOrderNote)(order.notes, normalizedNote, actorIdentityUserId);
+            await orderRepository.save(order);
+        });
+        const updatedOrder = await this.getOrderById(bakeryId, orderId);
+        await this.auditService.record({
+            bakeryId,
+            actorIdentityUserId: actorIdentityUserId ?? null,
+            action: 'order.internal_note.added',
+            entityType: 'order',
+            entityId: updatedOrder.id,
+            correlationId: correlationId ?? null,
+            metadata: {
+                noteLength: normalizedNote.length,
             },
         });
         return updatedOrder;

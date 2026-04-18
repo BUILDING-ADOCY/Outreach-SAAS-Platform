@@ -12,6 +12,7 @@ import {
   type IdentitySessionValidationResponse,
 } from '../src/modules/identity-client/dto/identity-contract.dto';
 import { IdentityServiceUnavailableError } from '../src/modules/identity-client/errors/identity-client.error';
+import type { ModuleRef } from '@nestjs/core';
 
 function createHttpContext(request: AuthenticatedRequest): ExecutionContext {
   return {
@@ -83,12 +84,16 @@ describe('JwtAuthGuard', () => {
   const configService = {
     get: jest.fn().mockReturnValue('bk_session'),
   };
+  const moduleRef = {
+    get: jest.fn(),
+  };
 
   const guard = new JwtAuthGuard(
     identityClientService as never,
     identityCacheService as never,
     identityDomainSyncService as never,
     configService as unknown as ConfigService,
+    moduleRef as unknown as ModuleRef,
   );
 
   beforeEach(() => {

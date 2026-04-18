@@ -32,39 +32,39 @@ let LocationController = class LocationController {
     }
     async listLocations(bakeryId) {
         return {
-            message: 'Locations fetched successfully',
+            message: 'Branches fetched successfully',
             data: await this.locationService.listLocations(bakeryId),
         };
     }
     async getLocation(bakeryId, locationId) {
         return {
-            message: 'Location fetched successfully',
+            message: 'Branch fetched successfully',
             data: await this.locationService.getLocationById(bakeryId, locationId),
         };
     }
     async createLocation(bakeryId, actorIdentityUserId, dto, request) {
         return {
-            message: 'Location created successfully',
+            message: 'Branch created successfully',
             data: await this.locationService.createLocation(bakeryId, dto, actorIdentityUserId, request.correlationId),
         };
     }
     async updateLocation(bakeryId, locationId, actorIdentityUserId, dto, request) {
         return {
-            message: 'Location updated successfully',
+            message: 'Branch updated successfully',
             data: await this.locationService.updateLocation(bakeryId, locationId, dto, actorIdentityUserId, request.correlationId),
         };
     }
     async deleteLocation(bakeryId, locationId, actorIdentityUserId, request) {
         await this.locationService.removeLocation(bakeryId, locationId, actorIdentityUserId, request.correlationId);
         return {
-            message: 'Location deleted successfully',
+            message: 'Branch deleted successfully',
             data: { id: locationId },
         };
     }
 };
 exports.LocationController = LocationController;
 __decorate([
-    (0, swagger_1.ApiOkResponse)({ description: 'Locations fetched successfully.' }),
+    (0, swagger_1.ApiOkResponse)({ description: 'Branches fetched successfully.' }),
     (0, common_1.Get)(),
     openapi.ApiResponse({ status: 200 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
@@ -73,7 +73,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], LocationController.prototype, "listLocations", null);
 __decorate([
-    (0, swagger_1.ApiOkResponse)({ description: 'Location fetched successfully.' }),
+    (0, swagger_1.ApiOkResponse)({ description: 'Branch fetched successfully.' }),
     (0, common_1.Get)(':id'),
     openapi.ApiResponse({ status: 200 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
@@ -83,7 +83,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], LocationController.prototype, "getLocation", null);
 __decorate([
-    (0, swagger_1.ApiCreatedResponse)({ description: 'Location created successfully.' }),
+    (0, swagger_1.ApiCreatedResponse)({ description: 'Branch created successfully.' }),
     (0, common_1.Post)(),
     openapi.ApiResponse({ status: 201 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
@@ -95,7 +95,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], LocationController.prototype, "createLocation", null);
 __decorate([
-    (0, swagger_1.ApiOkResponse)({ description: 'Location updated successfully.' }),
+    (0, swagger_1.ApiOkResponse)({ description: 'Branch updated successfully.' }),
     (0, common_1.Patch)(':id'),
     openapi.ApiResponse({ status: 200 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
@@ -108,7 +108,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], LocationController.prototype, "updateLocation", null);
 __decorate([
-    (0, swagger_1.ApiOkResponse)({ description: 'Location deleted successfully.' }),
+    (0, swagger_1.ApiOkResponse)({ description: 'Branch deleted successfully.' }),
     (0, common_1.Delete)(':id'),
     openapi.ApiResponse({ status: 200 }),
     __param(0, (0, current_bakery_decorator_1.CurrentBakery)()),
@@ -120,8 +120,8 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], LocationController.prototype, "deleteLocation", null);
 exports.LocationController = LocationController = __decorate([
-    (0, swagger_1.ApiTags)('Locations'),
-    (0, common_1.Controller)('locations'),
+    (0, swagger_1.ApiTags)('Branches'),
+    (0, common_1.Controller)('branches'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, bakery_guard_1.BakeryGuard, roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(user_role_enum_1.UserRole.OWNER, user_role_enum_1.UserRole.ADMIN, user_role_enum_1.UserRole.STAFF),
     __metadata("design:paramtypes", [location_service_1.LocationService])
